@@ -12,9 +12,7 @@
 }
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem*{corollary}{Corollary}
-\newcommand{\trdeg}{\operatorname{trdeg}}
-\newcommand{\supp}{\operatorname{supp}}
+\newtheorem{corollary}{Corollary}
 \newcommand{\model}{\Sigma^{[k]}\Pi\Sigma\Pi^{[\delta]}}
 \setcounter{secnumdepth}{1}
 \setlength{\emergencystretch}{1.3em}
@@ -23,34 +21,40 @@
 \raggedbottom
 
 \title{Specializing products of bounded-degree\\polynomials over arbitrary fields}
-\author{Qian Peng\thanks{Corresponding author: \texttt{qianpeng@student.unimelb.edu.au}} \and Peiwei Wu}
+\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
 \date{December 28, 2026}
 
 \begin{document}
 \maketitle
+
 \begin{abstract}
-We give a deterministic black-box polynomial identity test for sums of at most
-$k$ products of polynomials of total degree at most $\delta$ over an arbitrary
-field. For fixed $k$ and $\delta$, the number of queries and the cost of
-constructing the hitting set are polynomial in the number of variables and
-the formal degree. We allow evaluations in an extension field when necessary.
-The key step is a specialization theorem for $r$ algebraically independent
-ratios of products. After a suitable choice of $r$ free coordinates, it
-suffices to preserve nonvanishing through degree $\delta^{r+1}$ in the
-remaining coordinates, regardless of the number or multiplicities of the
-factors. A single field norm records their joint valuations, including
-multiplicities in inseparable extensions. A telescoping family shows that
-the degree threshold is sharp for a prescribed set of free coordinates.
+We construct a deterministic black-box identity test for sums of at most
+$k$ products of polynomials of degree at most $\delta$ in $n$ variables.
+With formal degree at most $d$ per product, the test uses at most
+$C(k,\delta)n^\delta(d+1)^k$ evaluations over any field, allowing extension
+fields when necessary. For fixed $\delta$, $\log C$ is polynomially bounded
+in $k$, and for quadratics it is $O(k^3)$. The power of $n$ is optimal
+for fixed $k,\delta,d$ with $d\ge\delta$ when points and coefficients
+lie in the same infinite field.
+
+We preserve algebraic independence of ratios of products on a moving
+affine section. A field norm records joint valuations with inseparable
+multiplicities. Small coordinate projections recover the entire multiset
+of values, so only short lists of factors enter the coefficient tests.
+Successive translations lower their degrees, and two stages can share
+one parameter. We also determine the optimal order of the degree of a
+universal polynomial substitution into a fixed number of variables
+when $d$ is fixed.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
 
-A product of nonzero polynomials can be kept nonzero by a substitution
-that preserves each factor. For a sum of products there is a second
-obstacle. The products can all survive and still cancel after substitution.
-We show that one can prevent this cancellation by protecting low-degree
-polynomials in all but a few coordinates. The degree needed depends only
-on the number of summands and the degrees of their factors.
+A substitution can preserve every factor in a sum of products and still
+turn the sum into zero. For instance, setting $u=v$ in
+$(x+u)-(x+v)$ destroys the distinction between the two gates. We will
+preserve all polynomial relations among ratios of the gates in both
+directions. This permits a single substitution even when the number of
+factors grows with the formal degree.
 
 Let $F$ be a field and let $z=(z_1,\ldots,z_n)$ be commuting variables.
 We consider depth-four circuits of type $\model$, written as
@@ -66,33 +70,123 @@ increasing a zero degree bound to one if necessary.
 The input consists of these four bounds and evaluation access to $f$.
 Polynomial identity testing (PIT) asks whether $f=0$ as a formal polynomial.
 A hitting set is a set of points at which every nonzero polynomial in
-the class has at least one nonzero evaluation. We allow the oracle to accept points over an effective
+the class has at least one nonzero evaluation. We allow the oracle to accept points
+over an effective
 extension of $F$. This matters even in one variable, since $z^q-z$ vanishes
 at every element of $\mathbb F_q$.
 
-\begin{theorem}[Hitting set]\label{thm:pit}
-Put
-\[
- \ell=\min(n,k-1),\qquad m=n-\ell,\qquad B=\delta^{\ell+1},
- \qquad M=\binom{m+B}{B}.
-\]
-There is an explicit hitting set of size at most
-\begin{equation}\label{eq:size}
- \binom n\ell\binom{\ell+d}{d}\bigl(1+d(M-1)\bigr).
+We work in the field-operation model with access to sufficiently many
+distinct scalars. Throughout, independence means algebraic independence
+unless specified otherwise. Set $\ell=\min(n,k-1)$. Omit zero gates and
+choose a nonzero reference gate $T_0$ if one exists. The ratios
+$T_i/T_0$ generate the same field for every choice of reference.
+A map is \emph{faithful for the ratios} if the nonzero gates survive
+and the transcendence degree of the ratios is preserved. These conditions
+are vacuous if all gates are zero. A universal map is chosen from the
+bounds alone, before the gates are known.
+
+\begin{theorem}[Moving sections and hitting sets]\label{thm:pit}
+Over a sufficiently large working field $K$ containing $F$, there are
+explicit $b(t)\in K[t]^n$ and $A(t)\in K[t]^{n\times\ell}$ such that
+\begin{equation}\label{eq:e1}
+             z=b(t)+A(t)x,\qquad x=(x_1,\ldots,x_\ell)^{\mathsf T},
 \end{equation}
-For $m>0$, it suffices to have $1+d(M-1)$ distinct scalars in the working
-field. For $m=0$, $d+1$ suffice. Given these scalars, the number of field
-operations outside the oracle is polynomial in $n,d$ and the bound
-\eqref{eq:size}. In particular, for fixed $k,\delta$ the test runs in
-polynomial time in the arithmetic model in every characteristic.
+is faithful for the ratios over $K(t)$. The entries have degree at most
+$H-1$ in $t$, where $H$ in~\eqref{eq:e14} is independent of $d$ and of the number
+of factor occurrences. A hitting set has size at most
+\begin{equation}\label{eq:e2}
+       \binom{\ell+d}{d}\big(1+d(H-1)\big)
+          \le C(k,\delta)\,n^\delta(d+1)^k.
+\end{equation}
+The construction uses at most $1+d(H-1)$ distinct scalars and polynomially
+many field operations in the parameters and the left side of~\eqref{eq:e2}. We have
+\begin{equation}\label{eq:e3}
+ H\le C(k,\delta)n^\delta,\qquad
+ \log_2 C(k,\delta)=O_\delta((k+1)^{c_\delta}),\qquad
+ c_\delta=1+\delta(\delta+1)^{\delta-1}.
+\end{equation}
+For $\delta=2$ the refinement in Section~\ref{sec:s7} gives $H\le n^2\,2^{40k^3}$.
+If a bound $\rho$ on the transcendence degree of the ratios is given,
+one may use $\ell=\min(n,\rho)$ and replace $k$ by $\rho+1$ in the
+estimates, regardless of the number of gates.
 \end{theorem}
 
-For four products of quadratics in $n\ge3$ variables, we leave three
-coordinates free. In the other coordinates the relevant degree is $16$,
-however many quadratics occur. Bound~\eqref{eq:size} is then $O(n^{19}d^4)$.
-The exponent is large, and the construction gives no polynomial or
-quasipolynomial guarantee for general depth-three circuits with unrestricted
-top fan-in.
+For $d\ge\delta$ even a single gate can be an arbitrary polynomial of
+degree at most $\delta$. Its coefficients form a vector space of dimension
+$\binom{n+\delta}{\delta}$. Fewer evaluations in the same field have a
+nontrivial common kernel. Thus over an infinite field the minimum number
+of same-field points is $\Theta_{k,\delta,d}(n^\delta)$ for fixed
+$k,\delta,d$. An extension-field value can impose several base-field
+conditions, so the lower bound uses the same field for points and
+coefficients.
+
+\subsection{From fixed coordinates to moving sections}
+
+Let $r\le\ell$ be the transcendence degree of the ratios. For an
+appropriate choice of $r$ free coordinates, it suffices to preserve
+every nonzero polynomial of degree at most $\delta^{r+1}$ in the remaining
+coordinates. Section~\ref{sec:s4} proves this assertion. Section~\ref{sec:sharp}
+shows that the threshold
+is sharp for prescribed free coordinates.
+Allowing $\ell$ free coordinates and enumerating their locations gives
+\begin{equation}\label{eq:e4}
+ \binom n\ell \binom{\ell+d}{d}
+ \left(1+d\left(\binom{n-\ell+\delta^{\ell+1}}{\delta^{\ell+1}}-1\right)\right)
+\end{equation}
+as a direct query bound. For four products of quadratics this costs a
+power $19$ of $n$, of which $16$ comes from interpolation and $3$ from
+choosing free coordinates. The power in~\eqref{eq:e2} is $2$.
+
+Two observations account for the change. First, a norm of degree
+$D_r=\delta^r$ records $D_r$ rows of joint values of the factors.
+Separate column counts lose the pairing between factors. For instance,
+$(0,0),(1,1)$ and $(0,1),(1,0)$ agree on each column but give different
+row sums. Yet projections to just $1+\lfloor\log_2 D_r\rfloor$ columns
+determine every row with its multiplicity. Each coefficient we must
+protect therefore involves only a bounded number of factors.
+
+Second, translating the variables and retaining coefficients of positive
+degree in the translation variables reduces the remaining degree by one.
+We apply this operation to each short list simultaneously. At the last
+step the relevant linear forms are independent of the parameter defining
+the free directions. Reusing that parameter leaves exactly $\delta$
+scalar grids whose lengths grow with $n$. Interpolating the offsets
+along one curve converts these grids into~\eqref{eq:e1}.
+
+\subsection{How small can the degree be?}
+
+\begin{theorem}[Degree of universal maps]\label{thm:degree}
+Let $F$ be infinite and let $k\ge2$. Among universal maps over $F$
+faithful for the ratios over $F(t)$ and affine in $b=\ell$ free variables with one additional polynomial parameter
+as in~\eqref{eq:e1}, the least possible maximum degree in that parameter is
+$\Theta_{k,\delta}(n^\delta)$, uniformly for $d\ge\delta$. For arbitrary
+polynomial maps $F^a\to F^n$ faithful for the ratios over $F$, with
+$k,\delta,d,a$ fixed, $d\ge\delta$ and $a\ge k-1$, the least possible
+maximum total coordinate degree is
+\begin{equation}\label{eq:e5}
+                   \Theta_{k,\delta,d,a}(n^{\delta/a}).
+\end{equation}
+Both upper bounds are constructive.
+\end{theorem}
+
+The first assertion measures degree in the parameter alone. For any
+other fixed $b$ the lower bound is $\Omega_{b,\delta}(n^\delta)$, and
+padding gives the same order for $b\ge\ell$. For~\eqref{eq:e5} we prescribe finite
+Taylor expansions at many centers. The order of truncation depends on
+$d$, and the interpolation uses no division by factorials.
+
+\paragraph{Growing parameters.}
+For fixed $\delta$ and $k=\log^{O(1)}(2nd)$,~\eqref{eq:e2} gives quasipolynomial
+time. For quadratics the logarithm of the query bound is
+$O(\log(2n)+k^3+k\log(d+1))$. In particular the running time is
+$(2nd)^{O(\log(2nd))}$ when $k=O(\log^{2/3}(2nd))$. A second grid in
+Section~\ref{sec:s6} gives polynomial time for fixed $\delta$, polylogarithmic
+$k$ in $n$ and $d=O(\log n/\log\log n)$. The dependence on $d$ matters
+here. Already $d^k$ grows superpolynomially at $d=n$ and
+$k\asymp\log n/\log\log n$. Our estimates leave open a bound
+$(nd)^{\operatorname{poly}(k,\delta)}$ with a single polynomial
+valid for all $\delta$, as well as quasipolynomial PIT for unrestricted
+depth three.
 
 \subsection{The characteristic issue}
 
@@ -107,546 +201,877 @@ factors and fixed $k$. Le~\cite{Le} reports a characteristic-zero rank
 bound for every fixed pair $k,\delta$.
 
 The three-summand case also has a different solution in arbitrary
-characteristic. Guo and Wang~\cite[Theorem~1.1 and Corollary~1.2]{GW}
+characteristic. Guo and Wang~\cite[Theorem~\ref{thm:pit}.1 and Corollary~1.2]{GW}
 used normalization under the hypothesis that one summand is squarefree
 after homogenization to the common degree. Guo~\cite{Guo3} removed that
 hypothesis by combining normalization with the Mason--Stothers theorem.
 
-For fixed $k,\delta$, Dutta, Dwivedi and Saxena~\cite{DDS} gave a
-quasipolynomial-time black-box test in characteristic zero or sufficiently
-large characteristic. In characteristic zero Guo~\cite[Theorem~1.2]{Guo}
+Dutta, Dwivedi and Saxena~\cite{DDS} gave a black-box test in time
+$s^{O(\delta^2 k\log s)}$ for circuits of size $s$ over the rationals
+and in sufficiently large characteristic. In characteristic zero Guo~\cite{Guo}
 gave a polynomial-time test. His proof uses successive residues of
 logarithmic differentials to obtain linearly independent valuation vectors
 and controls the values of the bounded-degree factors under specialization.
-We use the same principle of preserving factor values. The difficulty in
+We also preserve factor values, using a norm in place of logarithmic differentials. The difficulty in
 characteristic $p$ is visible in the single product $x^{p^a}$ for $a\ge1$.
 Its differential vanishes even though it is transcendental, and all its
 factors can be linear. A valuation with $v(x)\ne0$ still records the
 nonzero multiple $p^a v(x)$ in an ordered group.
 
-\subsection{Specializing the parameters}
+The use of ratios saves one free variable. It also avoids a bound on
+the rank of all bottom factors, which can grow even in three-term
+identities in positive characteristic. We return to that distinction
+in Section~\ref{sec:sharp}.
 
-Split the variables into a free tuple $x$ and a parameter tuple $u$.
-For an extension field $K'$ of $F$, call a substitution $\phi:F[u]\to K'$
-\emph{injective through degree $b$} if it is an $F$-algebra map and kills
-no nonzero polynomial of total degree at most $b$. We apply $\phi$ to the
-coefficients of polynomials in $x$ and to quotients whose denominators
-survive.
+\section{Moving a free section in small characteristic}\label{sec:s2}
 
-\begin{theorem}[Specialization of products and ratios]\label{thm:spec}
-Let $x=(x_1,\ldots,x_r)$ with $r\ge1$, let $K=F(u)$, and let
-$P_1,\ldots,P_s\in F[u,x]$ be nonzero of total degree at most $\delta$.
-For $1\le i\le r$ put
+The elementary field facts used in the proof are recorded here. An independent list
+in a finitely generated field can be completed to a transcendence basis by members
+of a generating list. One proof starts with a maximal independent sublist of the
+generators and inserts the desired elements in order. For each insertion, take the
+first old basis element whose addition to the preceding field makes the new element
+algebraic. A cleared relation makes that old element algebraic over the preceding
+field with the new element adjoined, since the new element was transcendental over
+the preceding field. Exchange the two. Algebraicity is transitive by multiplication
+of finite extension degrees for the finitely many elements involved. The untouched
+tail stays independent under an algebraic extension. This also proves the
+transcendence-degree addition rule by concatenating bases in a tower.
+
+\paragraph{Survival of an algebra.}
+Suppose a list of rational functions is specialized with denominators nonzero, and a
+maximal independent sublist $g$ stays independent. Every nonzero element $q$ of the
+algebra of the list survives. Indeed $q$ is algebraic over $F(g)$. A minimal
+equation, cleared of denominators, has nonzero constant term $a_0(g)$ since $q\ne0$.
+Specialization cannot kill $a_0(g)$. The same argument works over any specified
+coefficient field that the substitution fixes. In particular one may check
+independence on a sublist and then protect arbitrary polynomial expressions in the
+entire list.
+
+\paragraph{Directions.} For $w\ge1$ put
 \[
- R_i=c_i\prod_{j=1}^s P_j^{a_{ij}},\qquad
- c_i\in F^\times,\qquad a_{ij}\in\mathbb Z .
+ V_{n,w}(s)_{ij}=s^{ij}\quad(0\le i<n,\ 1\le j\le w).
 \]
-Suppose $R_1,\ldots,R_r$ are algebraically independent over $K$.
-If $\phi:F[u]\to K'$ is injective through degree $\delta^{r+1}$, then all
-$\phi(P_j)$ are nonzero and $\phi(R_1),\ldots,\phi(R_r)$ are algebraically
-independent over $K'$ in $K'(x)$.
-\end{theorem}
+For $w=0$ we use the empty matrix. We often write $V_w(s)$ for this $n$-row matrix.
+If $C$ is any rank-$b$ matrix of $n$ columns over a field independent of $s$, then
+$CV_w(s)$ has rank $b$ over the rational function field for $w\ge b$. To see it,
+take independent rows as coefficient lists of polynomials in one variable. By row
+operations obtain distinct leading degrees $e_1<\dots<e_b$. In the first $b$ columns
+the largest possible degree of a determinant term is $\sum_j j e_j$. It occurs
+uniquely by exchanging any inverted pair, and its leading coefficient is nonzero.
+This proof includes small characteristic.
 
-There is no bound on $s$ or on the absolute values of the exponents.
-Allowing negative exponents saves a free coordinate. Dividing $f$ by
-one nonzero gate leaves at most $k-1$ nonconstant ratios. If $r$ of them
-form a transcendence basis over $F$, a choice of $n-r$ parameters makes
-these $r$ ratios independent over $F(u)$. Section~\ref{sec:test} explains
-why preserving this one sublist protects every nonzero element of the
-algebra generated by the ratios. The same proof gives a test under a
-bound on the transcendence degree of the ratios, even for arbitrarily
-many gates.
-
-\paragraph{Why one norm suffices.}
-Assign the independent ratios independent values and extend the valuation
-to $K(x)$. The values of the factors then span a rational vector space of
-dimension $r$. Choose factors $h_1,\ldots,h_r$ whose values form a basis.
-With an indeterminate $S$, the map
+\begin{lemma}[Generic translation]\label{lem:l3}
+If $g_1,\ldots,g_b\in K(z)$ are independent over $K$ and $u$ is a fresh $n$-tuple, then
 \[
-               H_i=x_i^\delta+S h_i \qquad (1\le i\le r)
+                 g_i(u+V_b(s)y),\quad 1\le i\le b,
 \]
-serves two purposes. At $S=0$ it gives a monomial basis calculation.
-With $S$ of sufficiently negative value it reveals the values of the $h_i$.
-
-It is essential to match the values of all the factors at the same point
-of a fiber. For example, the lists of pairs
-\[
-                 (0,0),(1,1) \qquad\text{and}\qquad (0,1),(1,0)
-\]
-agree in each coordinate separately. Adding the coordinates, as one
-does for a product, gives $0,2$ in the first list and $1,1$ in the second.
-To keep track of the pairing we take the norm of a single generic linear
-combination of all the factors and $1$. A weighted leading term of this
-norm counts the points satisfying any prescribed set of lower bounds on
-their values. The counts include multiplicities even in small characteristic.
-The norm has degree at most $\delta^r\delta$ in the parameters when $H$
-is kept formal. This is the source of the exponent in Theorem~\ref{thm:spec}.
-
-\section{Coordinates and valuations}\label{sec:valuation}
-
-\paragraph{Coordinate exchange.}
-An algebraically independent list $b_1,\ldots,b_r$ in $F(z_1,\ldots,z_n)$
-can be completed to a transcendence basis by $n-r$ of the coordinates.
-To see this, start with the coordinate basis. Suppose we have inserted
-$b_1,\ldots,b_{i-1}$ at the front of the basis, leaving a tail of
-coordinates. The element $b_i$ is transcendental over the prefix and
-algebraic over the full basis. Take the first coordinate $y$ of the tail
-whose inclusion makes $b_i$ algebraic, and write $L$ for the field
-generated by the entries preceding $y$.
-
-Clearing denominators gives a polynomial relation between $b_i$ and $y$
-over $L$. Since $b_i$ is transcendental over $L$, this is a nonzero
-polynomial in $y$ over $L(b_i)$. Thus $y$ is algebraic over $L(b_i)$.
-The remaining tail stays independent over $L(y,b_i)$ because this field
-is algebraic over $L(y)$. In particular it is independent over $L(b_i)$.
-Replacing $y$ by $b_i$ and moving $b_i$ to the end of the prefix
-therefore gives another transcendence basis. Iteration proves the assertion.
-
-\paragraph{Values and independence.}
-We use lexicographic order on $\mathbb Q^a$. A valuation $v$ takes
-nonzero field elements to this ordered additive group and satisfies
-\[
- v(0)=+\infty,\qquad v(AB)=v(A)+v(B),\qquad
- v(A+B)\ge\min\{v(A),v(B)\}.
-\]
-A sum with a unique term of smallest value has that value, by applying
-the inequality also after subtraction. A valuation is trivial on a
-subfield if all its nonzero elements have value zero.
-
-On a rational function field over a trivially valued field, give the
-indeterminates $\mathbb Q$-linearly independent weights. Distinct monomials
-have distinct weights. Taking the least weight in a polynomial, then
-subtracting values on quotients, gives a valuation since the least terms
-multiply. Conversely, elements of $\mathbb Q$-linearly independent
-values are algebraically independent over any trivially valued subfield.
-In a purported relation the monomial of least value could not cancel.
-
-We will also adjoin an indeterminate $S$ to a valued field. Prepend a
-zero to each old value and give $S$ value $(-1,0,\ldots,0)$. The term of
-highest $S$-degree, including its coefficient, determines the value of
-a polynomial. This rule again extends to fractions.
-
-\paragraph{Extension across algebraic fields.}
-A valuation of $E$ with values in $\mathbb Q^a$ extends to every algebraic
-extension $L/E$ with values in the same group. We recall the valuation-ring
-argument (see also~\cite{Stacks}) to make the role of inseparability clear.
-
-Let $O$ be the ring of nonnegative values in $E$ and $\mathfrak m$ the
-ideal of positive values. By Zorn's lemma choose a maximal local subring
-$A$ of $L$ containing $O$ whose maximal ideal $\mathfrak n$ contracts to
-$\mathfrak m$. Here the order is inclusion with contraction of maximal
-ideals. The union of a chain is local since every element outside the
-union of the ideals is already a unit at some stage.
-
-If $y\notin A$, then $\mathfrak n A[y]=A[y]$. Otherwise a maximal ideal
-containing $\mathfrak n A[y]$ contracts to $\mathfrak n$, and localization
-there would strictly enlarge $A$. Thus $1=\sum_{i=0}^h a_i y^i$ with
-$a_i\in\mathfrak n$ and $h>0$. Multiplying by $y^{-h}$ and dividing by
-the unit $1-a_0$ gives a monic equation for $y^{-1}$. Consequently
-$C=A[y^{-1}]$ is a finite $A$-module. If $\mathfrak n C=C$, a column $w$
-of module generators would satisfy $w=Dw$ with all entries of $D$ in
-$\mathfrak n$. The determinant of $I-D$ is a unit, forcing $w=0$,
-a contradiction. Hence $\mathfrak n C$ is proper and the same localization
-argument gives $y^{-1}\in A$.
-
-The group $L^\times/A^\times$ is therefore totally ordered by
-$[a]\ge[b]$ if $a/b\in A$, and $a\mapsto[a]$ is a valuation.
-We have $A\cap E=O$ because the inverse of any element of $E$ of negative
-value lies in $\mathfrak n$. The original value group thus embeds as
-an ordered subgroup. For $y\in L^\times$, at least two terms in a
-polynomial equation for $y$ over $E$ have equal least value.
-Comparing those terms shows that $m[y]$ lies in the original group
-for some positive integer $m$. Divide this value by $m$ in $\mathbb Q^a$.
-Passing to common multiples proves that this assignment is well defined
-and additive. It preserves order because multiplication by a positive
-integer preserves and reflects sign. This proves the extension assertion.
-
-\section{Recovering joint values from coefficients}\label{sec:joint}
-
-\begin{lemma}\label{lem:joint}
-Let $p_{\nu j}\ne0$ lie in a field with valuation $v$ taking values in $\mathbb Q^a$. For
-\[
- N(Z,Y)=\prod_{\nu=1}^D\left(Z+\sum_{j=1}^s Y_j p_{\nu j}\right),
-\]
-the coefficient values of $N$ determine the multiset of rows
-$(v(p_{\nu 1}),\ldots,v(p_{\nu s}))$ for $1\le\nu\le D$. A missing
-monomial has coefficient value $+\infty$.
+are independent over $K(s,u)$ in $b$ variables $y$. Additional columns with extra
+free variables are allowed.
 \end{lemma}
 
 \begin{proof}
-Fix thresholds $b_1,\ldots,b_s\in\mathbb Q^a$. Give $Z$ weight zero
-and $Y_j$ weight $-b_j$. Among the terms of least weighted value
-(coefficient value plus monomial weight), choose one of largest
-$Z$-exponent. We claim that this exponent is
-\begin{equation}\label{eq:count}
- \#\{\nu : v(p_{\nu j})\ge b_j\ \text{for every }j\}.
-\end{equation}
+We explain why even a list of $p$th powers is covered. Work in an algebraic closure
+of $K(z)$, and let $E$ be the algebraic closure of $K(g_1,\ldots,g_b)$ there. Then
+$L=E(z)$ has transcendence degree $h=n-b$ over $E$. There are $h$ derivations
+killing $E$ whose values on the $z_i$ form an $n\times h$ matrix $C$ of column rank
+$h$.
 
-For a term $cZ^zY^\beta$, break all remaining ties by lexicographically maximizing
-\[
- \left(-v(c)+\sum_j\beta_j b_j,\ z,\ \beta_1,\ldots,\beta_s\right).
-\]
-These tuples add under multiplication. In each linear factor the maximizing
-term is unique. The product of the selected terms has a strictly larger
-tuple than any other selection, since lexicographic order is translation
-invariant. Every other contribution to the \emph{same} monomial therefore
-has strictly larger coefficient value. The selected contribution survives
-collection with its value unchanged. For any other monomial, collection
-can only increase its coefficient value or annihilate it. Thus the maximum
-can be read from the collected coefficients.
+Here are details of that last assertion. In characteristic zero take partial
+derivatives on a transcendence basis and extend along the finite algebraic tower to
+$L$. At a root $a$ of a minimal polynomial $P$, prescribe $D(a)=-(DP)(a)/P'(a)$,
+where $DP$ differentiates coefficients. The derivative of the relation vanishes, so
+the product rule descends to the quotient. The derivative $P'$ is nonzero at $a$ by
+irreducibility. In characteristic $p$, $E$ is perfect. If $w$ is a transcendence
+basis, then $[E(w):E(w)^p]=p^h$ by the monomials with exponents below $p$. Frobenius
+gives $[L^p:E(w)^p]=[L:E(w)]$, so $[L:L^p]=p^h$. Starting from $L^p$ adjoin
+coordinates $z_i$ outside the current field until reaching $L$. Each such step has
+degree $p$. Indeed the minimal polynomial divides $(X-z_i)^p$, and any smaller
+positive degree would recover $z_i$ from its next-to-leading coefficient. The
+resulting $h$ coordinates have the monomials with exponents below $p$ as a basis
+over $L^p$. Their formal partial derivatives descend because their $p$th powers are
+constants and these are all the defining relations by the basis count. They give the
+asserted derivations. In either characteristic the derivations are independent on
+the generators since they are independent on the field.
 
-In a single factor $Z$ wins precisely when every $v(p_{\nu j})\ge b_j$,
-including equality. This proves~\eqref{eq:count}. For example, in characteristic $p$ the product $(Z+tY)^p$ has
-only the terms $Z^p$ and $t^pY^p$. At threshold $v(t)$ the tie goes to
-$Z^p$, whose exponent records all $p$ copies as an integer.
+Take a full row rank $b\times n$ matrix annihilating $C$. The rank calculation above
+shows that $[C\ V_b(s)]$ is invertible generically. Choose $s_*$ in the infinite
+algebraic closure $K_0$ of $K$ inside $E$ outside the finite exceptional set. Let
+$U$ over $K_0$ have kernel the column space of $V_b(s_*)$ and $h$ rows. The
+derivative matrix $UC$ is invertible, so $Uz$ is independent over $E$. Indeed
+differentiating a relation of smallest total degree forces all its partial
+derivatives to vanish as polynomials. In characteristic $p$ such a relation would be
+a $p$th power over the perfect field $E$, contradicting minimality.
 
-For the two lists in Section~\ref{sec:intro}, use the threshold pair
-$(1,1)$. The first list has one row above or equal to both thresholds.
-The second has none. Thus the largest $Z$-exponents among the least
-terms are $1$ and $0$, respectively.
-
-These upper-orthant counts determine the multiset. On the union of the
-supports of two candidate multisets, work downwards in the coordinatewise
-partial order. At a point $b$, subtract from the count at $b$ the already
-known multiplicities of the points strictly above $b$. This recovers
-the multiplicity at $b$.
+Consequently $Uz,g_1,\ldots,g_b$ are independent over $K_0$. Complete $V_b(s_*)$ to
+a basis using a right inverse of $U$. In these coordinates $Uz$ gives the transverse
+variables and the $g_i$ are independent over their field. Writing $z=u+V_b(s_*)y$
+only adds independent translation parameters along the free directions and
+translates $y$ by them. Independence persists under this pure transcendental
+extension, by clearing denominators and comparing coefficients. Infinitely many
+$s_*$ work. A relation over $K(s,u)$ would specialize to a nonzero relation for all
+but finitely many of them. Extra columns can be included by translating $u$ by their
+contribution over the corresponding pure transcendental extension.
 \end{proof}
 
-\section{A finite extension and its norm}\label{sec:norm}
+In this argument the derivatives are on the field over the \emph{generic values} of
+the functions. Applying a Jacobian criterion directly to the $g_i$ would lose the
+example $g_i=z_i^p$.
 
-Let $h_1,\ldots,h_r$ be any $r$ factors among the $P_j$ of
-Theorem~\ref{thm:spec}. Section~\ref{sec:transfer} specifies the choice
-using a valuation. Take $S$ indeterminate and put
-\[
- H_i=x_i^\delta+S h_i(u,x),\qquad
- \mathcal B=\{0,\ldots,\delta-1\}^r,\qquad D=|\mathcal B|=\delta^r .
-\]
-Write $|b|=\sum_i b_i$. We keep the parameters $u$ among the polynomial
-variables in the next change of basis. This ensures that no denominator
-depending on $u$ will have to survive specialization.
+\section{Joint values from small projections}\label{sec:s3}
 
-\begin{lemma}\label{lem:basis}
-The $H_i$ are algebraically independent over $K(S)$, where $K=F(u)$.
-Over $E=K(S,H)$ the field $K(S,x)$ has basis $(x^b)_{b\in\mathcal B}$.
-The matrix $A_j$ of multiplication by $P_j$ in this basis has entries
-in $F(S)[u,H]$. With columns indexed by inputs, each nonzero entry satisfies
-\begin{equation}\label{eq:entry}
-              \deg_u(A_j)_{cb}\le\delta+|b|-|c| .
+A valuation has values in an ordered abelian group, is additive on products and
+satisfies $v(a+b)\ge\min(v(a),v(b))$, with $v(0)=+\infty$. Unequal values give
+equality by subtraction. We use lexicographically ordered rational vector spaces. A
+list with rationally independent values over a trivially valued field is
+algebraically independent, since every nonzero polynomial has a unique term of least
+value. Conversely one can put such a valuation on a rational function field by
+assigning independent weights to the indeterminates, taking the minimum on
+polynomials and subtracting on quotients. Unique least terms multiply.
+
+We recall the valuation extension argument (see also~\cite{Stacks}) to make clear
+that it requires no separability. Let $O$ and $\mathfrak m$ be the nonnegative and
+positive parts of a valuation on a field, and consider an algebraic overfield. By
+Zorn's lemma take a maximal local subring $A$ of the overfield dominating $O$, with
+maximal ideal $\mathfrak n$ contracting to $\mathfrak m$. The order is inclusion
+with contraction of the maximal ideals. Unions of chains are local, since every
+element outside the union of the maximal ideals is a unit at some stage. If $a\notin
+A$, then $\mathfrak n A[a]=A[a]$, since otherwise localization at a maximal ideal
+above $\mathfrak n$ would enlarge $A$. An equation $1=\sum_{i=0}^h c_i a^i$ with
+$c_i\in\mathfrak n$ shows that $a^{-1}$ is integral after multiplication by $a^{-h}$
+and division by $1-c_0$. The finite module $B=A[a^{-1}]$ has $\mathfrak n B\ne B$.
+Otherwise a column of generators would equal its product by a matrix with entries in
+$\mathfrak n$, impossible since the determinant of the identity minus that matrix is
+a unit. Localization and maximality now give $a^{-1}\in A$.
+
+The multiplicative group modulo $A^\times$, written additively and ordered by
+$[a]\ge[b]$ if $a/b\in A$, gives a valuation. It restricts to the original order and
+values since $A$ meets the starting field in $O$. For each nonzero algebraic element
+two terms of a polynomial equation attain equal minimum, so a positive multiple of
+its value belongs to the original group. Dividing in the rational vector space gives
+a consistent order-preserving embedding. This proves the extension assertion,
+including purely inseparable extensions.
+
+The second part of the following lemma is the minimum-volume bound
+for trades in this setting (compare Hwang~\cite{Hwang}). Encode a row
+by the set of pairs consisting of a column and its entry. Equality of
+small projections is then equality of the counts of blocks containing
+each small subset. We include a short proof for integer multiplicities.
+
+\begin{lemma}[Joint values and projections]\label{lem:l4}
+Suppose $D$ rows of nonzero elements $p_{\nu j}$ are given in a valued field. For a
+set of columns $J$ the values of the coefficients in
+\begin{equation}\label{eq:e6}
+      \prod_{\nu=1}^D\left(Z+\sum_{j\in J} Y_j p_{\nu j}\right)
 \end{equation}
-The same formulas give the multiplication matrices after any substitution
-$\phi:F[u]\to K'$, with $H_i$ replaced by $x_i^\delta+S\phi(h_i)$.
+determine the multiset of the projected rows of values. The multisets on all $J$ of size at most
+\begin{equation}\label{eq:e7}
+                      q=1+\lfloor\log_2 D\rfloor
+\end{equation}
+determine the full multiset, regardless of the number of columns.
 \end{lemma}
 
 \begin{proof}
-For each nonnegative integer $L$ consider the family
+Assign weights zero to $Z$ and $-b_j$ to $Y_j$. Minimize the coefficient value plus
+the monomial weight, breaking ties first by largest $Z$ exponent, then
+lexicographically on the other exponents. The selected $Z$ exponent is
 \[
- u^\gamma H^\alpha x^b,\qquad b\in\mathcal B,\qquad
- |\gamma|+\delta|\alpha|+|b|\le L .
+                  \#\{\nu:v(p_{\nu j})\ge b_j\text{ for all }j\in J\}.
 \]
-This family has total $(u,x)$-degree at most $L$. At $S=0$ it is the
-monomial basis through degree $L$, since division by $\delta$ writes
-each $x$-exponent vector uniquely as $\delta\alpha+b$. Its coefficient
-determinant in $F[S]$ is $\pm1$ at zero, so it is a basis over $F(S)$.
+Indeed the order is additive, so selecting the unique preferred term from each
+factor gives the preferred product. A competing contribution to the same monomial
+would have strictly larger coefficient value. The selected term therefore survives
+cancellation. These upper-orthant counts recover every multiplicity by subtraction
+from larger points of the finite support in the coordinatewise partial order.
 
-Clearing denominators in any relation among the $H_i$ over $K(S)$
-would contradict independence at some finite $L$. The same holds for
-the $x^b$ over $E$. Their $E$-span contains $K(S)[x]$ and is closed
-under multiplication by the expansion above. In this finite-dimensional
-domain, multiplication by a nonzero element is injective and hence
-surjective. The span is therefore the field $K(S,x)$.
-
-Expand $P_jx^b$ at $L=\delta+|b|$. Every monomial $u^\gamma H^\alpha$
-in the coefficient of $x^c$ satisfies
-\[
-              |\gamma|+\delta|\alpha|\le\delta+|b|-|c| .
-\]
-This gives~\eqref{eq:entry} with denominators in $F[S]\setminus\{0\}$.
-After substitution the basis argument in $x$ over $K'(S)$ still works
-at $S=0$, even if some $h_i$ drop in degree. Uniqueness of expansion
-identifies the specialized matrices.
+For the second assertion subtract two candidate multisets as integer arrays,
+cancelling common entries. A nonzero such difference whose projections on at most
+$q$ columns vanish has positive mass at least $2^q$. For $q=0$ it has equal positive
+and negative masses and positive mass at least one. Otherwise choose a column taking
+at least two values on its support, possible because its total sum vanishes. In each
+nonzero slice at a fixed value in that column, projections on at most $q-1$
+remaining columns vanish. Apply induction to at least two slices and add. Since
+$D<2^q$, no nonzero difference is possible. The two parities of the binary cube on
+$q+1$ columns give equality in the mass assertion. All counts are integers even when
+the ground field is finite.
 \end{proof}
 
-\paragraph{Degree of the norm.}
-With new indeterminates $Z,Y_1,\ldots,Y_s$, form
-\begin{equation}\label{eq:norm}
- \mathcal N(Z,Y)=\det\!\left(ZI_D+\sum_{j=1}^s Y_j A_j\right).
+Thus even when the number of columns is unbounded we can recover
+all pairings from projections whose size depends only on the number
+of rows. In the application the rows come from a field norm, and the
+columns correspond to factors.
+
+\section{Which coefficient polynomials must survive?}\label{sec:s4}
+
+Take a maximal independent list $R_1,\ldots,R_r$ of ratios of nonzero gates to one
+reference. They are Laurent products
+\[
+                  R_i=c_i'\prod_j P_j^{a_{ij}},\qquad a_{ij}\in\mathbb Z,
+\]
+where $P_j$ runs through the nonzero factors in the surviving gates. Assume first
+$r>0$. Write $s_0$ for a direction parameter, $U=V_r(s_0)$, $K=F(s_0,u)$ and
+\[
+                  p_j(x)=P_j(u+Ux).
+\]
+We take $u$ to be a fresh $n$-tuple of indeterminates independent of $s_0,x$.
+Lemma~\ref{lem:l3} gives independence over $K$ after this substitution. We need a
+finite list of tests on the direction and offset that will
+certify this independence after specialization. We derive the tests
+using a deformation. At $S=0$ it gives an explicit monomial basis, and
+at negative value of $S$ it records the values of selected factors.
+
+Assign $R_i$ the $i$th standard basis vector $e_i$ in lexicographically
+ordered $\mathbb Q^r$, with $K$ trivially valued. Since $K(x)$
+is algebraic over their field, extend the valuation to $K(x)$. Select $r$ of the
+factors, denoted by $h_i$, whose values $w_i$ are rationally independent. This is
+possible because the integral combinations given by the ratios span $\mathbb Q^r$.
+Add $S$ with value $(-1,0)$, giving old elements a new leading zero. On polynomials
+in $S$ use the highest power with the old value on its coefficient. Define
+\[
+ H_i=x_i^\delta+S h_i(x),\qquad
+ \mathcal B=\{b\in\mathbb N^r:0\le b_i<\delta\},\qquad D_r=\delta^r.
+\]
+Here and below $\mathbb N$ includes zero. The values of $H_i$ are $(-1,w_i)$. These
+and the value of $S$ are rationally independent.
+
+\subsection{A determinant with polynomial parameters}
+
+Over $K(S,H)$ the field $K(S,x)$ has basis $x^b$ for $b\in\mathcal B$. Indeed, for
+every integer $L'\ge0$ the polynomials
+\[
+                 H^\alpha x^b,\qquad \delta|\alpha|+|b|\le L'
+\]
+are a basis through $x$-degree $L'$ over $K(S)$. At $S=0$ they are the monomial
+basis by division with remainder of each exponent. Thus the change-of-basis
+determinant is nonzero. Independence at every $L'$ proves the claimed independence
+after clearing denominators. The $H_i$ are independent over $K(S)$ by the same basis
+calculation. The span over $K(S,H)$ contains all polynomials, is closed under
+multiplication, and is a finite-dimensional domain over a field. Multiplication by
+any nonzero element is injective and hence surjective, so the span is a field.
+
+Put $L_r=\delta+r(\delta-1)$ and $N_r=\binom{r+L_r}{L_r}$. Form the $N_r$-square
+coefficient matrix of this basis at $L'=L_r$ and denote its determinant by $c$. In
+this calculation we may first regard the entries of $U$ as formal. Order the rows by
+monomial degree and the columns by $\delta|\alpha|+|b|$. The matrix is block
+triangular with square diagonal blocks. Only the degree-$\delta$ homogeneous parts
+in $x$ of the $h_i$ can affect the diagonal blocks. Those parts are independent of
+$u$, since the original factors have total degree at most $\delta$. Thus $c\in
+F[U,S]$ with $c|_{S=0}=\pm1$.
+
+Let $A_j$ represent multiplication by $p_j$ in the field basis. Each column is
+obtained by expanding $p_j x^b$ at $L_r$ and grouping the $H$ powers. Cramer's rule
+shows that the entries of $c A_j$ are polynomials in $S,H$ and the $x$-coefficients
+of the selected $h_i$ and $p_j$. Their degree in the entries of $U$ is at most
+$N_rL_r$, since each basis or replacement column has degree at most $L_r$ in $U$.
+There is also the sharper parameter estimate
+\begin{equation}\label{eq:e8}
+                   \deg_u(c A_j)_{ab}\le\delta+|b|-|a|.
 \end{equation}
-This is the field norm of $Z+\sum_j Y_jP_j$ after adjoining $Z,Y$ to the
-two fields. Regard $H$ as a tuple of indeterminates. For a determinant
-permutation $\pi$, the degree in $u$ of each contribution to a coefficient
-in $Z,Y,H$ is at most
-\begin{equation}\label{eq:degree}
- \sum_{b\in\mathcal B}(\delta+|b|-|\pi(b)|)=D\delta=\delta^{r+1}.
+To prove it over $F(U,S)$, expand using $u^\gamma H^\alpha x^a$ for
+$|\gamma|+\delta|\alpha|+|a|\le\delta+|b|$. The same basis argument at $S=0$ applies
+in the combined variables $(u,x)$. Uniqueness of the expansion and independence of
+$c$ from $u$ give~\eqref{eq:e8}. This reasoning also works with any fixed matrix
+$U$. In every specialization of $u,U$ into a field the matrix formulas remain valid
+because $c|_{S=0}=\pm1$.
+
+For a set $J$ of at most $1+\lfloor\log_2 D_r\rfloor$ factors,
+take the field norm from $K(S,x)$ to $K(S,H)$ of
+$Z+\sum_{j\in J}Y_jp_j$, with $Z,Y$ formal. By the determinant
+definition, clearing denominators gives
+\begin{equation}\label{eq:e9}
+         c^{D_r}\det\left(Z I_{D_r}+\sum_{j\in J}Y_j A_j\right).
 \end{equation}
-A $Z$ on the diagonal also satisfies the entry bound. The input and
-output basis degrees cancel in the sum. In particular the number of
-matrices in~\eqref{eq:norm} has no effect on the degree bound.
-
-\paragraph{Splitting with multiplicities.}
-Write $M_i$ for multiplication by $x_i$. Take a finite extension of $E$
-containing $K(S,x)$ in which the characteristic polynomials of all the
-$M_i$ split. The $M_i$ commute and can be simultaneously triangularized.
-Indeed, an eigenspace of the first is invariant under all the others.
-Successively taking eigenspaces inside it gives a common eigenline.
-Induction on the quotient gives a flag, since characteristic polynomials
-on invariant subspaces and quotients still split.
-
-One joint diagonal can be prescribed. The nonzero row
-$\lambda=(x^b)_{b\in\mathcal B}$ satisfies $\lambda M_i=x_i\lambda$ for
-every $i$. Triangularize first on the common invariant hyperplane
-$\ker\lambda$. On the one-dimensional quotient the $M_i$ act by the
-original $x_i$ simultaneously.
-
-Let $a_\nu$ be the tuple of diagonal entries in position $\nu$.
-Since $A_j=P_j(u,M_1,\ldots,M_r)$, we obtain
-\begin{equation}\label{eq:split}
- \mathcal N(Z,Y)=
- \prod_{\nu=1}^{D}\left(Z+\sum_{j=1}^s Y_jP_j(u,a_\nu)\right).
+Each coefficient $Q(U,u)$ in $Z,Y,S,H$ satisfies
+\begin{equation}\label{eq:e10}
+      \deg_u Q\le\delta D_r,\qquad \deg_U Q\le D_rN_r L_r.
 \end{equation}
-Each $P_j(u,a_\nu)$ is nonzero since $A_j$ is invertible. All $D$
-positions count, even when joint diagonals coincide. The argument
-also works after specialization if every specialized factor is nonzero.
-
-\section{Transferring independence}\label{sec:transfer}
-
-We construct valuations separately on the two sides of the substitution.
-Matching their weights on the deformed coordinates will let us compare
-the norms coefficient by coefficient.
-
-\begin{proof}[Proof of Theorem~\ref{thm:spec}]
-Give $K(R_1,\ldots,R_r)$ the monomial valuation $v_0$ trivial on $K$ with
-$v_0(R_i)=e_i$, the $i$th unit vector of lexicographically ordered
-$\mathbb Q^r$. This is possible by independence over $K$. By coordinate
-exchange, $K(x)$ is algebraic over $K(R_1,\ldots,R_r)$, so $v_0$ extends
-to $K(x)$. Since
-\[
-                      e_i=\sum_{j=1}^s a_{ij}v_0(P_j),
-\]
-the factor values span $\mathbb Q^r$. Choose factors $h_1,\ldots,h_r$
-with linearly independent values $w_i=v_0(h_i)$ and form $H$ as in
-Section~\ref{sec:norm}.
-
-Extend the valuation to $K(x)(S)$ by giving $S$ value $(-1,0)$, with
-the final $r$ coordinates written as one block. Denote this valuation
-by $v$. Then
-\[
-              v(H_i)=(-1,w_i),\qquad v(R_i)=(0,e_i),
-\]
-since $S h_i$ has strictly smaller first coordinate than $x_i^\delta$.
-The weights of $S,H_1,\ldots,H_r$ are linearly independent over
-$\mathbb Q$, as is seen first in the last $r$ coordinates and then in the
-first. Thus the restriction to $K(S,H)$ is the monomial valuation with
-these weights. Extend $v$ from $K(x)(S)$ to the splitting field
-in~\eqref{eq:split}.
-
-Write $P'_j=\phi(P_j)$ and $H'_i=x_i^\delta+S\phi(h_i)$. Each $P'_j$ is
-nonzero, since any nonzero coefficient of $P_j$ as a polynomial in $x$
-has $u$-degree at most $\delta$ and survives. By
-Lemma~\ref{lem:basis}, $S,H'_1,\ldots,H'_r$ are algebraically independent
-over $K'$. Give them the same weights as $S,H_1,\ldots,H_r$, trivially
-valuing $K'$. Extend this valuation $v'$ to $K'(S,x)$ and then to the
-new splitting field. This construction makes no assumption on the
-specialized ratios.
-
-Fix a coefficient $C$ of $Z^zY^\beta$ in~\eqref{eq:norm}.
-Lemma~\ref{lem:basis} and~\eqref{eq:degree} give a nonzero $g(S)\in F[S]$
-such that
-\[
- g(S)C=\sum_{j,\alpha} q_{j,\alpha}(u)S^j H^\alpha,\qquad
- q_{j,\alpha}\in F[u],\qquad \deg_u q_{j,\alpha}\le\delta^{r+1}
-\]
-for every nonzero coefficient in this expansion. The corresponding
-coefficient $C'$ of the new norm satisfies the same formula with $H'$
-and $\phi(q_{j,\alpha})$. Injectivity through degree $\delta^{r+1}$
-preserves the support in $(j,\alpha)$ exactly. The value of a surviving
-term on either side is
-\[
-                 \left(-j-|\alpha|,\ \sum_i\alpha_i w_i\right).
-\]
-Distinct pairs give distinct values. Thus both sums have the same
-minimum, including $+\infty$ for empty support. Subtracting the common
-value $(-\deg g,0)$ gives $v(C)=v'(C')$.
-
-Apply Lemma~\ref{lem:joint} to the two factorizations~\eqref{eq:split}.
-The original tuple $x$ occurs on one joint diagonal. There is therefore
-a \emph{single} specialized joint diagonal $a'$ with
-\[
-               v'(P'_j(a'))=(0,v_0(P_j))\qquad(1\le j\le s).
-\]
-All these factors are nonzero. Hence $R'_i=\phi(R_i)$ can be evaluated
-at $a'$, and $v'(R'_i(a'))=(0,e_i)$. These values imply algebraic
-independence of the evaluated tuple over $K'$.
-
-Finally, suppose a nonzero polynomial $Q$ over $K'$ satisfied
-$Q(R'_1,\ldots,R'_r)=0$ in $K'(x)$. For each $j$ put
-\[
- m_j=\max\left(\{0\}\cup
-        \left\{-\sum_i\beta_i a_{ij} : \beta\in\supp Q\right\}\right).
-\]
-Then $\prod_j(P'_j)^{m_j}Q(R'_1,\ldots,R'_r)$ is the zero polynomial
-in $K'[x]$. Evaluate at $a'$ and divide by the nonzero product.
-This contradicts the independence just proved.
-\end{proof}
-
-\section{The hitting set}\label{sec:test}
-
-Theorem~\ref{thm:spec} gives a criterion for a successful specialization.
-The algorithm constructs its queries using the four numerical bounds.
-It never computes a valuation, a norm, a transcendence basis or a factor
-of the input.
-
-\subsection{Choosing the free coordinates}
-
-Suppose $f\ne0$. Discard zero gates in the proof and choose $T_1\ne0$
-after reordering. Write
-\[
-                     f/T_1=1+\sum_{i>1} T_i/T_1 .
-\]
-Choose a maximal algebraically independent sublist $b=(b_1,\ldots,b_r)$
-of the ratios over $F$. Then $r\le\ell$. By Section~\ref{sec:valuation},
-there are $n-r$ coordinates $u$ completing $b$ to a transcendence basis.
-Let $x$ be the other $r$ coordinates. Clearing coefficients of a relation
-shows that $b$ is independent over $F(u)$.
-
-Let $\phi$ be injective through degree $\delta^{r+1}$ on $F[u]$.
-Every nonzero factor survives, including factors of gates outside the
-chosen list. Thus $\phi$ acts on the localization of $F[u,x]$ obtained
-by inverting all nonzero gates. It need not extend to $F(u)$.
-For $r>0$, Theorem~\ref{thm:spec} gives independence of $\phi(b)$ over
-$K'$. For $r=0$ the empty list is independent and the required degree
-is just $\delta$.
-
-The faithful-map argument of~\cite{BMS} now works in the algebra
-$A=F[T_i/T_1:i>1]$. Every nonzero $a\in A$ is algebraic over $F(b)$
-by maximality of the sublist. A minimal equation for $a$, after clearing
-coefficients, gives
-\[
-        A_0(b)+A_1(b)a+\cdots+A_h(b)a^h=0,\qquad
-        A_j\in F[X_1,\ldots,X_r],\qquad A_0\ne0 .
-\]
-A zero constant term would have allowed division by $a$. The equation
-specializes in the localization, and $A_0(\phi(b))\ne0$ by independence
-over $F$. Thus $\phi(a)\ne0$. Apply this to $a=f/T_1$ and multiply
-back by $\phi(T_1)$.
-
-We can leave any extra $\ell-r$ coordinates $w$ of $u$ free. Write
-$u=(u_0,w)$, so $u_0$ has length $m$. Given a substitution on $u_0$
-injective through degree $B$,
-adjoin $w$ as indeterminates to the target field. The extended
-substitution on $u$ remains injective through degree $B$. Indeed, expand in $w$ and
-protect any one nonzero coefficient. Since $B\ge\delta^{r+1}$, at least
-one choice of $\ell$ free coordinates will work.
-
-\subsection{Interpolation and queries}
-
-For integers $a,b\ge0$, take distinct scalars $c_0,\ldots,c_b$ in a
-working field $W\supseteq F$. Counting tuples with one slack coordinate
-gives $\binom{a+b}{b}$ points in the simplex grid
-\[
- \mathcal L(a,b)=
- \{(c_{\alpha_1},\ldots,c_{\alpha_a}):
-    \alpha\in\mathbb Z_{\ge0}^a,\ |\alpha|\le b\}.
-\]
-This grid detects every nonzero polynomial of total degree at most $b$ over $W$.
-Indeed, the polynomials
-\[
-             \prod_{i=1}^a\prod_{0\le j<\alpha_i}(X_i-c_j),
-             \qquad |\alpha|\le b,
-\]
-form a basis by their leading monomials. Evaluation at index $\beta$
-can be nonzero only if $\beta_i\ge\alpha_i$ for every $i$. Ordering by
-total index gives a triangular matrix with nonzero diagonal. For $a=0$
-the grid consists of the empty tuple.
-
-When $m>0$, enumerate $\mathcal L(m,B)$ as $v_0,\ldots,v_{M-1}$ and
-take distinct nodes $c_0,\ldots,c_{M-1}$. The polynomial curve
-\begin{equation}\label{eq:curve}
- \gamma(t)=\sum_{h=0}^{M-1} v_h
-           \prod_{\substack{0\le j<M\\j\ne h}}
-             \frac{t-c_j}{c_h-c_j}
+For the first bound sum~\eqref{eq:e8} over a determinant permutation. The two sums
+of basis degrees cancel. The diagonal $cZ$ satisfies the same inequality. The second
+follows by multiplying the column bounds. Most importantly, each $Q$ lies in the
+algebra generated by the $x$-coefficients of \emph{at most}
+\begin{equation}\label{eq:e11}
+                         m_r=r+1+\lfloor\log_2 D_r\rfloor
 \end{equation}
-has coordinate degrees at most $M-1$. A polynomial of degree at most $B$
-that vanishes identically on the curve vanishes on the entire simplex,
-since $\gamma(c_h)=v_h$. Thus $u_0\mapsto\gamma(t)$ into $W(t)$ is
-injective through degree $B$, even over $W$.
+original factors after the affine substitution. The determinant $c$ itself has the
+same property. We include its coefficients in $S$ and the individual coefficients of
+every $p_j$ among the polynomials to protect. No relation involving the full list of
+factor coefficients is being demanded.
 
-\begin{proof}[Proof of Theorem~\ref{thm:pit}]
-If $m=0$, query $\mathcal L(n,d)$ and return zero exactly when all
-values vanish. Otherwise put $N=1+d(M-1)$ and choose $N$ distinct scalars
-$c_0,\ldots,c_{N-1}$. Reuse their initial segments for the grids and
-interpolation nodes. This is possible since $M\ge B+1\ge2$ and
-$N\ge\max\{M,d+1\}$.
+\subsection{Why these tests suffice}
 
-For each $\ell$-element subset of the coordinates, query every pair
+Suppose $U,u$ are replaced by $U',u'$ in some field $K'$ over $F$, in such a way
+that each indicated test vanishes at $(U',u')$ exactly when it vanishes
+at $(V_r(s_0),u)$. Every $p'_j$ is nonzero. Give $S,H'_i$ the preceding weights over $K'$ and
+extend to $K'(S,x)$ and a common splitting field. The basis argument applies to the
+new $H'_i$. Compare the coefficients in $Z,Y$ of the two determinants
+in~\eqref{eq:e9}
+before multiplication by $c^{D_r}$. Corresponding coefficients have
+the same valuation. Indeed the support in $S,H$ after clearing is identical, and
+distinct monomials in these variables have distinct weights. The same applies to the
+denominator $c^{D_r}$.
+
+To see how the determinant splits, pass to a field containing $K(S,x)$ and the roots
+of the characteristic polynomials of the multiplication matrices of the $x_i$. These
+commuting matrices admit simultaneous upper triangularization. Take an eigenspace of
+the first, invariant under the others, and continue within it to obtain a common
+eigenvector. Repeat on the quotient. To ensure the original tuple occurs, first use
+the invariant kernel of the common left eigenvector $(x^b)_{b\in\mathcal B}$ and
+then its one-dimensional quotient. If $a_\nu$ are the tuples of joint diagonal
+entries, the uncleared determinant equals
 \[
-           (a,\gamma(c_i)),\qquad
-           a\in\mathcal L(\ell,d),\qquad 0\le i<N,
+                  \prod_{\nu=1}^{D_r}\left(Z+\sum_{j\in J}Y_j p_j(a_\nu)\right).
 \]
-placing $a$ in the chosen subset and the curve point in its complement,
-each in increasing coordinate order. Return zero exactly when all
-evaluations vanish. This enumerates the number of positions
-in~\eqref{eq:size}, possibly with repetitions.
+Each factor value is nonzero because a nonzero element of a field acts invertibly.
+The same triangularization works for every $J$ within each system. Repeated
+diagonals are counted with multiplicity.
 
-For a nonzero $f$, at least one subset gives a nonzero polynomial after
-the curve substitution. Indeed, the preceding argument applies with
-$K'=W(t)(w)$, and the original sum is polynomial in all its coordinates.
-The resulting polynomial has total degree at most $d$ in the free
-coordinates and degree at most $d(M-1)$ in $t$. Some coefficient in the
-free coordinates is a nonzero univariate polynomial in $t$. At least
-one of the $N$ scalars avoids its roots, and the free simplex detects
-the resulting polynomial. The zero polynomial vanishes at every query.
-Enumerating the subsets and grids and evaluating~\eqref{eq:curve}
-directly takes polynomially many operations in the stated bounds.
-\end{proof}
+Extend the original valuation to its splitting field as well. For each $J$ the first
+part of Lemma~\ref{lem:l4} matches the multisets of
+projected values. Its second part then matches the full multisets. In particular
+a single new tuple attains all the old factor values at $x$ simultaneously.
+The ratios at that tuple have values $(0,e_i)$ and are independent over $K'$. A relation on
+the new rational functions would hold there after clearing the nonzero denominators.
+This proves independence of the specialized ratios in $K'(x)$. For $r=0$ only
+survival of individual factors is needed.
 
-\begin{corollary}[A bound on the transcendence degree of the ratios]
-Suppose that, after discarding zero gates and choosing a nonzero $T_1$,
-\[
-                  \trdeg_F F(T_i/T_1:i>1)\le b .
-\]
-Then Theorem~\ref{thm:pit} holds with $\ell=\min(n,b)$ and
-$B=\delta^{\ell+1}$, regardless of the number of summands.
+\subsection{Specialization with prescribed free coordinates}
+
+For comparison we state the fixed-coordinate consequence separately.
+A map $\phi:F[u]\to K'$ into an extension field of $F$ is
+\emph{injective through degree $a$} if it is an $F$-algebra map killing
+no nonzero polynomial of total degree at most $a$.
+
+\begin{corollary}[Fixed coordinates]\label{thm:spec}
+Let $P_1,\ldots,P_s\in F[u,x]$ be nonzero of total degree at most
+$\delta$, where $x$ has length $r\ge1$. Suppose the Laurent products
+$R_i=c_i\prod_jP_j^{a_{ij}}$, $1\le i\le r$, with $c_i\in F^\times$
+and $a_{ij}\in\mathbb Z$, are independent over $F(u)$. If $\phi$ is
+injective through degree $\delta^{r+1}$, all $\phi(P_j)$ survive and
+the $\phi(R_i)$ are independent over $K'$ in $K'(x)$.
 \end{corollary}
 
 \begin{proof}
-The proof used $k-1$ only as an upper bound on $r$, and includes $r=0$.
-Changing the reference gate gives the same field by division.
-An upper bound on the transcendence degree of all the gates also
-suffices, since the ratio field is a subfield of the gate field.
+Apply the preceding construction directly to $p_j=P_j(u,x)$.
+The top $x$-degree parts are independent of $u$, so~\eqref{eq:e8} and the first
+bound of~\eqref{eq:e10} still hold. Coefficientwise application of $\phi$ preserves
+all the required supports, including those of the individual factors.
+The transfer argument now applies without any choice of directions.
 \end{proof}
 
-The algorithm does not need to recognize the promise. If every gate
-is zero, it returns zero for any choice of the bound.
+Complete a basis of the ratios by $n-r$ original coordinates. Taking
+these as parameters puts us in the situation of the corollary. Move
+$\ell-r$ parameters to the free side. In the expansion of each nonzero
+test in those extra coordinates at least one coefficient is nonzero
+and has degree at most $\delta^{r+1}$ in the remaining parameters.
+For $r=0$ use the individual factors alone. For each of the
+$\binom n\ell$ possible free sets interpolate a curve through a simplex
+of degree $\delta^{\ell+1}$ on the other coordinates. Its evaluation
+at the nodes proves the required injectivity by the simplex argument
+in Section~\ref{sec:s6}. The curve has degree at most the number of nodes minus
+one. Testing the resulting input as in Section~\ref{sec:s6} gives~\eqref{eq:e4}, with the
+empty parameter tuple requiring just one node.
 
-\paragraph{Obtaining the scalars.}
-Over an explicitly presented finite field of size $q<N$, enumerate the
-products of pairs of monic linear factors. These account for exactly
-$q(q+1)/2<q^2$ monic quadratics. Choose a missing quadratic and quotient
-by it to square the field size. Iterate until there are enough scalars,
-using $N=d+1$ when $m=0$. If an extension is needed, the resulting
-field has size less than $N^2$, and its degree over the initial field
-is $O(\log N)$. Enumeration and ordinary arithmetic in this tower cost
-polynomial time in $N$ given effective enumeration and arithmetic in the
-initial field.
+\section{Preserving a short list of coefficient algebras}\label{sec:s5}
 
-Over $\mathbb Q$ take the integers from $0$ to $N-1$. Each Lagrange
-product in~\eqref{eq:curve} has numerator and denominator of
-$O(M\log(2N))$ bits. Even the product of all $M$ denominators has
-$O(M^2\log(2N))$ bits. Hence the query coordinates have polynomial bit
-cost. For explicit rational factor lists, multiplying and adding with
-common denominators gives polynomial bit cost also in the input length
-and formal degree. For a general oracle we count its calls separately
-from the arithmetic needed to generate the points.
+A direct interpolation of the tests in~\eqref{eq:e10} would still pay for
+degree $\delta D_r$ in $n$ variables. Instead we preserve the algebra
+of the coefficients of each list in~\eqref{eq:e11}. A common symbolic translation
+will do this for all lists, even though the particular independent
+entries in two lists can differ.
 
-\section{Sharpness for prescribed free coordinates}\label{sec:sharp}
+\begin{lemma}[Degree descent]\label{lem:l5}
+Let $g$ be a list of at most $w$ polynomials in $u$ over $K$. Form the list $g^+$ of
+all coefficients of \emph{positive} $y$-degree in
+\[
+                        g(u+V_w(s)y).
+\]
+Here $s$ is fresh over $K$, and $y$ is a tuple of $w$ new variables that remain free
+after substitution. If $u\mapsto b$ preserves the algebra of $g^+$ over $K(s)$, then
+$u\mapsto b+V_w(s)y$ preserves the algebra of $g$ over $K$. By preservation we mean
+injectivity of the induced map on the indicated algebra.
+\end{lemma}
+
+\begin{proof}
+Take a maximal independent sublist of $g$. Before substituting $b$ it is independent
+over $K(s,u)$ as functions of $y$ by Lemma~\ref{lem:l3}. Subtracting the constant
+terms in $y$ preserves this fact, since constants lie in the coefficient field. For
+each $e$ the monomials in the resulting list through degree $e$ are linearly
+independent as polynomials in $y$. Some full-column minor of their coefficient matrix, with one column per monomial, is
+nonzero. Every entry is in the algebra generated by $g^+$ over $K(s)$. Thus such a
+minor survives for every $e$, proving independence after substitution, even over the
+new coefficient field. Adding back the new constant terms preserves independence.
+The algebra-survival argument in Section~\ref{sec:s2} finishes the proof.
+\end{proof}
+
+This elementary step avoids any bound on the inseparable degree. For example, a
+$p$th power may have no linear Taylor term, but a positive Taylor coefficient still
+enters the test.
+
+Put
+\[
+  D=\delta^\ell,\quad B=\delta D,\quad
+  m=\ell+1+\lfloor\log_2D\rfloor,\quad
+  L=\delta+\ell(\delta-1),\quad N=\binom{\ell+L}{L}.
+\]
+Write $h(w,j)$ for the number of monomials of exact degree $j$ in $w$ variables.
+Thus $h(w,0)=1$, $h(0,j)=0$ for $j>0$, and $h(w,j)=\binom{w+j-1}{j}$ for $w>0$.
+Define integers
+\begin{equation}\label{eq:e12}
+\begin{aligned}
+ t^{(1)}_i&=m h(\ell,\delta-i), &&1\le i\le\delta,\\
+ W_j&=\sum_{i=1}^{\delta-j+1}t^{(j)}_i, &&1\le j\le\delta,\\
+ t^{(j+1)}_i&=\sum_{a=i+1}^{\delta-j+1}t^{(j)}_a h(W_j,a-i),
+                &&1\le i\le\delta-j.
+\end{aligned}
+\end{equation}
+Counts label degree \emph{bounds}, so an entry assigned bound $i$ may have smaller
+degree. Constant coefficients need no protection. Widths larger than $n$ are
+harmless.
+
+Start with the $x$-coefficients of any list of at most $m$ polynomials
+$P(u+V_r(s_0)x)$, $r\le\ell$. A coefficient of $x$-degree $\delta-i$ has $u$-degree
+at most $i$, yielding the first row of~\eqref{eq:e12}. Apply Lemma~\ref{lem:l5} with
+successive independent parameters $s_1,\ldots,s_{\delta-1}$. Each positive-degree
+coefficient of degree $a-i$ in the new variables lowers a previous bound $a$ to $i$,
+which accounts for the rest of~\eqref{eq:e12}. The last list consists of affine
+linear polynomials. At every stage entries of degree bound zero are scalars in the
+coefficient field and can be omitted.
+
+\paragraph{Reusing the first parameter.}
+The linear parts of this last list have coefficients in
+$F(s_1,\ldots,s_{\delta-1})$. To reach a positive degree after $\delta-1$ strict
+decreases, the original bound had to be $\delta$, and each decrease had to be one.
+The only entries with original bound $\delta$ were constant in $x$, namely $P(u)$,
+which contain no $s_0$. In taking all the coefficients we made no basis changes
+depending on $s_0$. Thus the matrix of their linear parts retains its rank on
+$V_{W_\delta}(s_0)$ by Section~\ref{sec:s2}. Affine linear functions have
+transcendence degree equal to the rank of their linear parts, by a linear change of
+coordinates. This proves preservation at the last step over the full coefficient
+field, even though $s_0$ is already in that field. The same observation works for
+$\delta=1$ with no intervening steps.
+
+Reading Lemma~\ref{lem:l5} backwards proves that the single substitution
+\begin{equation}\label{eq:e13}
+       u=\Gamma=\sum_{j=1}^{\delta-1} V_{W_j}(s_j)y_j
+                         +V_{W_\delta}(s_0)y_\delta
+\end{equation}
+preserves the algebra of \emph{each} starting list over $F(s_0)$. The vectors $y_j$
+have lengths $W_j$ and are independent. The proof uses no choice of coefficients in
+the construction of~\eqref{eq:e13}. In particular it protects every nonzero
+polynomial of~\eqref{eq:e10} at $U=V_r(s_0)$, by~\eqref{eq:e11}. This is where the
+small projections in Lemma~\ref{lem:l4} prevent the width from depending on the
+number of factors.
+
+\section{One curve and the query count}\label{sec:s6}
+
+Write $W=\sum_{j=1}^\delta W_j$ and set
+\begin{equation}\label{eq:e14}
+\begin{aligned}
+ G_0&=1+(n-1)(\ell N L D + B W_\delta),\\
+ G_j&=1+(n-1)B W_j \quad(1\le j<\delta),\\
+ H&=\binom{W+B}{B}\prod_{j=0}^{\delta-1}G_j.
+\end{aligned}
+\end{equation}
+Indeed $Q(V_r(s_0),\Gamma)$ has total $y$-degree at most $B$, and $s_j$-degree at
+most $G_j-1$. For $s_0$ the first part of its degree bound comes from the dependence
+on the direction matrix in~\eqref{eq:e10}, the second from the last summand
+of~\eqref{eq:e13}. The same bounds hold for the auxiliary coefficient tests and for
+$r=0$.
+
+A simplex grid in $w$ variables through degree $b$ uses distinct scalars
+$a_0,\ldots,a_b$ and the points $(a_{i_1},\ldots,a_{i_w})$ for $\sum i_j\le b$.
+There are $\binom{w+b}{b}$ points. The products $\prod_j\prod_{i<e_j}(X_j-a_i)$ for
+$\sum e_j\le b$ form a basis by their leading terms. Their evaluation matrix in
+increasing total index order is triangular with nonzero diagonal since a nonzero
+entry requires $i_j\ge e_j$ in every coordinate. For zero variables use the single
+empty tuple. In one variable, any number of distinct nodes exceeding the degree
+suffices by division by linear factors.
+
+\paragraph{Construction.}
+The algorithm uses only the integer bounds and the evaluation oracle.
+\begin{enumerate}
+
+\item Enumerate the simplex grid for $y=(y_1,\ldots,y_\delta)$ through degree $B$
+and an ordinary grid of $G_j$ scalars for each $s_j$, $1\le j<\delta$.
+\item For \emph{each} such outer tuple use $G_0$ fresh values of $s_0$ disjoint from
+the values used at the other tuples. Call the $H$ distinct nodes $a_i$. At each node
+record $b_i=\Gamma$ using~\eqref{eq:e13} at its associated tuple.
+\item Let $b(t)$ be the coordinatewise interpolation polynomial of degree at most
+$H-1$ with $b(a_i)=b_i$, explicitly
+\[
+                       b(t)=\sum_i b_i\prod_{j\ne i}\frac{t-a_j}{a_i-a_j}.
+\]
+Use $A(t)=V_\ell(t)$ directly. In particular $s_0=t$ even away from the interpolation nodes.
+\item Take~\eqref{eq:e1} at a simplex through degree $d$ in $x$ and $1+d(H-1)$
+distinct values of $t$. Return zero exactly when all evaluations vanish.
+\end{enumerate}
+
+\paragraph{Correctness.}
+
+For a nonzero $Q(V_r(s_0),u)$ protected in Section~\ref{sec:s5}, the composed
+polynomial is nonzero. At least one coefficient in $s_0$ survives at some outer
+tuple by the grid bounds. The fresh inner nodes for that tuple hit it as a
+polynomial in $s_0$. Thus $Q(V_r(t),b(t))$ is nonzero. If $Q(V_r(s_0),u)$ was
+identically zero it stays zero because the direction is still $V_r(t)$. This last
+point is why the matrix must retain its defining relations throughout interpolation.
+The surviving node can differ for each test. All the tests hold simultaneously over
+the field of rational functions in $t$.
+
+Use Section~\ref{sec:s4} with the first $r$ free columns and $K'$ the working field
+enlarged by $t$. Any extra $\ell-r$ columns can be set to zero to witness
+independence and survival, so adjoining them as free variables preserves both. If
+$T_0$ is the reference, the nonzero polynomial $f$ gives a nonzero element $f/T_0$
+of the original ratio algebra. By Section~\ref{sec:s2} it survives, as does $T_0$.
+The substituted polynomial has total $x$-degree at most $d$ and $t$-degree at most
+$d(H-1)$ since $\ell(n-1)\le H-1$. This proves~\eqref{eq:e2}, including the
+rank-promise assertion. A zero input always evaluates to zero.
+
+\paragraph{Cost and growth.}
+Formula~\eqref{eq:e14} has $\delta$ factors $G_j$ linear in $n$ when $\ell$ is
+fixed. For an explicit $C(k,\delta)$ take the maximum over $0\le\ell\le k-1$
+of~\eqref{eq:e14} with each $1+(n-1)a$ replaced by $1+a$. For fixed $\delta$,
+$m=O_\delta(k)$, $W_1=O_\delta((k+1)^\delta)$ and
+$W_{j+1}=O_\delta((1+W_j)^{\delta+1})$ by~\eqref{eq:e12}. One may take
+$c_\delta=1+\delta(\delta+1)^{\delta-1}$ in~\eqref{eq:e3}, using
+$\binom{W+B}{B}\le(1+B)^W$, $\log_2(1+B)=O_\delta(k+1)$ and $N\le 2^{\ell+L}$. The
+simplex for $x$ has at most $(d+1)^\ell$ points and
+$1+d(H-1)\le(d+1)H$. This proves~\eqref{eq:e3} and the last inequality of~\eqref{eq:e2}.
+
+Enumeration and direct interpolation cost polynomially many field operations in
+$n,k,\delta,d,H$ and the query count. For example $W,B\le\binom{W+B}{B}$, and the
+scalar grids and the matrices can be generated by successive powers or repeated
+squaring. All numerical bounds can be computed by integer arithmetic on their binary
+expansions. For very small $n$ one can always take the smaller of this construction
+and the dense simplex of size $\binom{n+d}{d}$. The same choice can
+include~\eqref{eq:e4}.
+
+Since $H\ge B+1\ge2$, the final count $1+d(H-1)$ covers $H$,
+$d+1$ and every auxiliary grid length. We can reuse scalars across grids. In an
+effectively enumerated finite field of size $q$ there are $q^2$ monic quadratics, of
+which $q(q+1)/2$ are products of two monic linear factors. Enumeration gives an
+irreducible quadratic and hence a field of size $q^2$. Iterate while below the
+threshold. Every newly built field has size at most the square of the threshold, so
+enumeration is polynomial-cost in this model. Over the rationals one can take
+consecutive integers. Products of polynomially many differences, the matrix powers
+and the cleared interpolation sums have bit length polynomial in the displayed
+bounds. For explicit factor lists rational evaluation also has polynomial bit cost
+in these bounds and the input length, by multiplying denominators and adding the bit
+lengths for products. A general oracle must permit evaluation at the required
+scalars. For example $z^q-z$ vanishes at every element of the base field of size
+$q$.
+
+\subsection{A second grid when the formal degree is small}
+
+There is an alternative that avoids $B$ in the grid degrees. After~\eqref{eq:e13},
+the only contribution of $x$ in~\eqref{eq:e1} before interpolation is
+$V_\ell(s_0)x$. Put $w_* = \max(W_\delta,\ell)$ and $W_* = W-W_\delta+w_*$. Enlarge
+the last block to $w_*$ columns and use just
+\[
+             z=\sum_{j=1}^{\delta-1} V_{W_j}(s_j)y_j+V_{w_*}(s_0)y_\delta .
+\]
+The previous symbolic substitution, including the free $x$, is obtained by adding
+the two coefficient vectors in the last block after zero padding. A polynomial that
+vanished identically on this new map would therefore vanish on the previous one. By
+Sections~\ref{sec:s4} and~\ref{sec:s5} the substitution with the free variables
+preserves the chosen independent ratios over the field of all symbolic parameters
+other than $x$. In particular the new map is faithful over
+$F(s_0,\ldots,s_{\delta-1})$ for the chosen ratios. The argument for independence
+here uses a putative relation with coefficients in this field, clearing denominators
+and substituting the padded sum.
+
+Use a simplex of degree $d$ in all $W_*$ variables and scalar grids in the $s_j$.
+The query count is at most
+\begin{equation}\label{eq:e14a}
+ \binom{W_*+d}{d}
+ (1+d(n-1)w_*)\prod_{j=1}^{\delta-1}(1+d(n-1)W_j).                 \tag{14a}
+\end{equation}
+For fixed $\delta$, $k\le(\log n)^c$ for fixed $c$ and $d=O(\log n/\log\log n)$, all
+widths are polylogarithmic in $n$. The logarithm of the binomial coefficient is
+$O(d\log(W_*+d+1))=O(\log n)$, and the remaining product is polynomial. Thus this
+regime gives polynomial time, with a restriction on the formal degree. For
+$\delta=1$ the formula becomes
+\[
+       (1+d(n-1)(\ell+1))\binom{\ell+1+d}{d}.
+\]
+It is also polynomial when $k,d=O(\log n)$ by $\binom{k+d}{d}\le2^{k+d}$. At
+unrestricted $k$ and large $d$ this binomial factor can still be exponential.
+
+\section{A smaller width for quadratics}\label{sec:s7}
+
+For $\delta=2$ the unmodified construction has
+\[
+ m=2\ell+1,\qquad W_1=m(\ell+1),\qquad W_2=mW_1.
+\]
+Its logarithmic prefactor is $O(k^4)$. We reduce this to $O(k^3)$ by accounting for
+the linear entries first. Write $M=m^2$. Keep the first term of~\eqref{eq:e13} and
+replace the last by
+\begin{equation}\label{eq:e15}
+                   V_{n,W_2}(s_0) V_{W_2,M}(\lambda)y_2,
+\end{equation}
+where $\lambda$ is a new independent scalar parameter, and $y_2$ now has length $M$.
+In~\eqref{eq:e14} keep $G_0,G_1$ unchanged, use $W_1+M$ instead of $W$ in the
+simplex, and multiply $H$ by
+\begin{equation}\label{eq:e16}
+                          1+B(W_2-1)M.
+\end{equation}
+This bounds one plus the $\lambda$-degree independently of $n$.
+Use the $\lambda$ grid as part of the outer tuple in Section~\ref{sec:s6}.
+
+To verify~\eqref{eq:e15}, consider one starting list over $K=F(s_0)$. Choose $c$
+affine entries whose linear parts form a basis for the linear parts
+of all entries of degree at most one. Complete them by $b\le m$ quadratic entries to a maximal independent
+list. The quadratics are among the $P_j(u)$, so their homogeneous quadratic parts
+are defined over $F$. Write $L_0$ for the $c\times n$ matrix of the chosen linear
+parts. By Lemma~\ref{lem:l3} the list stays independent as functions of the first
+$c+b$ variables of $y_1$ over $K(s_1,u)$, setting all other $y_1$ variables to zero.
+Denote the corresponding matrix by $V$. The map $L_0 V$ has rank $c$. Change these
+$c+b$ variables invertibly over $K(s_1)$, writing the translation as
+\[
+                             C\eta + E\xi,
+          \qquad L_0 C=I_c,\quad L_0 E=0,
+\]
+with $b$ columns in $E$. The linear entries are constants in $\xi$ and recover
+$\eta$ over $K(s_1,u)$. Hence the $b$ quadratics are independent in $\xi$ over
+$K(s_1,u,\eta)$.
+
+For a homogeneous quadratic $q$, its polar form $q(v+w)-q(v)-q(w)$ is bilinear in
+all characteristics, as follows by expanding each monomial. Write $B_q$ for this
+form. For a polynomial with quadratic part $q$
+and linear part $l$, the part of positive $\xi$-degree is
+\[
+ q(E\xi)+B_q(u,E\xi)+B_q(C\eta,E\xi)+l(E\xi).
+\]
+In characteristic two the polar form of a square vanishes, but its
+pure quadratic term remains in this formula. The nonconstant
+$\xi$-coefficients depend on $u$ only through the at most $b^2$ linear forms
+obtained by polarizing the chosen quadratics against columns of $E$. Terms involving
+$\eta$ are coefficients in the enlarged field.
+
+The columns of $E$ may depend on $s_0$. A direct rank argument with
+this same parameter could fail, as $(-s_0,1)V_{2,1}(s_0)=0$ shows.
+The relevant linear forms are contained in the $K(s_1)$-span of the at most $mW_1$
+forms obtained by polarizing \emph{all} the original quadratic parts against the
+columns of $V_{n,W_1}(s_1)$. This larger list is independent of $s_0$ in its
+definition. Its row rank is preserved by $V_{n,W_2}(s_0)$, so this multiplication is
+injective on its entire row space after extending scalars. In particular it
+preserves the smaller row space, even though the coefficients defining $E$ can
+depend on $s_0$. The second matrix in~\eqref{eq:e15}, with fresh $\lambda$,
+preserves the rank of this smaller list by $b^2\le M$.
+
+As in Lemma~\ref{lem:l5}, the minors for the nonconstant $\xi$ parts survive.
+Therefore the $b$ quadratics remain independent over the enlarged coefficient field
+with $\eta$ adjoined. The linear entries still recover $\eta$. This proves
+preservation of the starting algebra, including the cases $b=0$ or $c=0$. The
+construction is common to all lists.
+
+For an explicit estimate, $W_1\le 2k^2$, $W_2\le4k^3$, $M\le4k^2$,
+$L\le2k$, $B\le2^k$, $D\le 2^{k-1}$ and $N\le 2^{2k}$.
+The slopes in $G_0,G_1$ are bounded by $2k^3\cdot 2^{3k}$ and $2k^2\cdot 2^k$,
+respectively, and~\eqref{eq:e16} is at most $32k^5\cdot 2^k$. Thus
+\[
+ H\le 128 n^2 k^{10}\cdot 2^{5k}(1+2^k)^{6k^2}\le n^2\,2^{40k^3},
+\]
+using $7+10\log_2 k+5k+6k^2(k+1)\le40k^3$. This completes the
+quadratic refinement of Theorem~\ref{thm:pit}.
+
+For a direct grid as in~\eqref{eq:e14a} one may keep the free $x$ variables
+separately in this compressed construction. Taking a simplex of degree $d$ on
+$W_1+M+\ell$ variables, the three scalar grids need only have sizes
+\[
+  1+d(n-1)\max(W_2,\ell),\qquad 1+d(n-1)W_1,\qquad 1+d(W_2-1)M.
+\]
+This follows from the individual degrees of the entries of the two matrices
+in~\eqref{eq:e15} and the free direction matrix. For example $k=O(\sqrt{\log n})$
+and $d=O(\log n)$ now give polynomial time by $\binom{W_1+M+\ell+d}{d}\le
+2^{W_1+M+\ell+d}$.
+
+For $k=4$, $n\ge3$, the actual parameters are $B=16$, $m=7$, $W_1=28$, $W_2=196$,
+$M=49$, $L=5$, $N=56$. Taking the smaller bound gives
+\[
+ \big(1+9856(n-1)\big)\big(1+448(n-1)\big)
+ \min\left\{\binom{240}{16},\ (1+16\cdot195\cdot49)\binom{93}{16}\right\}.
+\]
+Thus the asymptotic improvement in $n$ carries a large constant even at four gates.
+Formula~\eqref{eq:e4} or dense interpolation can be cheaper in modest dimensions.
+
+\section{Degree bounds for universal polynomial maps}\label{sec:s8}
+
+For a given input over an infinite field, degree one suffices.
+Choose scalar directions and offsets avoiding the zero set of the
+product of the nonzero tests in Section~\ref{sec:s4}. The resulting
+affine map in $r$ variables works for this input. A universal map must
+work for every input simultaneously.
+
+\subsection{The lower bounds}
+
+Assume $d\ge\delta$. For a fixed ground field and a single universal map $\Phi$ with
+coefficients in that field, substitution is linear on the space of inputs $P$ of
+degree at most $\delta$. This map must be injective because $(P,1)$ is allowed for $P\ne0$. A
+nonconstant $P$ becoming zero also loses transcendence degree. For a substitution
+into $a$ indeterminates and coordinate degree at most $e$, dimension gives
+\begin{equation}\label{eq:e17}
+                  \binom{a+\delta e}{a}\ \ge\ \binom{n+\delta}{\delta}.
+\end{equation}
+For fixed $a,\delta$ the left side is $O_{a,\delta}((1+e)^a)$
+and the right side is $\Theta_\delta(n^\delta)$, proving the lower
+bound in~\eqref{eq:e5}. Existence requires $a\ge\ell$ by the example of coordinate gates and a
+constant reference. For maps affine in $b$ free variables with one further parameter
+of degree at most $e$ the stronger count
+\begin{equation}\label{eq:e18}
+                (1+\delta e)\binom{b+\delta}{\delta}
+                          \ \ge\ \binom{n+\delta}{\delta}
+\end{equation}
+holds, since the images have free degree at most $\delta$ and
+parameter degree at most $\delta e$. In particular
+\[
+ e\ge\frac{1}{\delta}\left(
+ \frac{\binom{n+\delta}{\delta}}{\binom{b+\delta}{\delta}}-1\right)
+ =\Omega_{b,\delta}(n^\delta)
+\]
+for each fixed $b$. At $b=\ell$, Theorem~\ref{thm:pit} gives the matching upper bound with
+a constant depending only on $k,\delta$, uniformly for $d\ge\delta$.
+Extra free variables may be ignored if $b\ge\ell$. For a family with at least one
+successful map per input, the same argument bounds the sum of the
+output dimensions below by $\binom{n+\delta}{\delta}$.
+
+\subsection{Packing the sections into any prescribed number of variables}
+
+To match~\eqref{eq:e17} for fixed $d$, we prescribe Taylor coefficients
+at many centers. The next lemma gives a truncation order that also
+detects inseparable fibers.
+
+\begin{lemma}[Finite local test]\label{lem:l6}
+Let $h_i=P_i/P_0$ for $1\le i\le r$, with all $P_i$ of degree at most $d$ in $r\ge1$
+variables over a field $K$, and $P_0\ne0$. For a center $v$ with $P_0(v)\ne0$, put
+\[
+        g_i(Y)=P_i(v+Y)P_0(v)-P_i(v)P_0(v+Y),\qquad
+        \mathfrak m=(Y_1,\ldots,Y_r).
+\]
+For $J\ge d^r$, if the $h_i$ are independent, then at an indeterminate center $v$
+the dimension over $K(v)$ of
+\begin{equation}\label{eq:e19}
+                 K(v)[Y]/(g_1,\ldots,g_r,\mathfrak m^{J+1})
+\end{equation}
+is at most $d^r$. Conversely, at any center, dimension at most $J$ in the
+corresponding truncated quotient implies independence of the $h_i$. The converse
+needs no bound on the degrees of numerator and denominator.
+\end{lemma}
+
+\begin{proof}
+Write $X$ for the original variables. For independent $h_i$, the finite extension
+$K(X)/K(h)$ has degree at most $d^r$. In fact choose $b$ elements linearly
+independent over $K(h)$, clear their common denominator and let $c$ bound their
+polynomial degrees. Multiplying them by the monomials in $h$ through degree $l$ and
+clearing $P_0^l$ gives $b\binom{l+r}{r}$ independent polynomials over $K$ of degrees
+at most $c+dl$. Comparing dimensions and letting $l$ tend to infinity gives $b\le
+d^r$.
+
+Localize $K[X,1/P_0]$ by all nonzero polynomials in $h$. This is a $K(h)$-subspace
+of the finite extension, so its dimension is at most $d^r$. Extend its scalars along
+$K(h)\to K(v)$ sending $h_i$ to $h_i(v)$. It surjects after scalar extension
+onto~\eqref{eq:e19} by $X\mapsto v+Y$. The denominator $P_0(v+Y)$ is a unit in the
+truncated ring, and the relations force the $h_i$ to equal $h_i(v)$. All
+denominators inverted in the localization therefore map to units. The images
+generate since the scalars include $v$. This proves the first direction.
+
+For the converse, work over the field of the center in the formal series ring
+$R=K[[Y]]$, renaming the field $K$. Write $I=(h_i(v+Y)-h_i(v):1\le i\le r)$. These
+generators agree with $g_i$ up to units. In $R/I$ the powers of the maximal ideal
+between orders zero and $J+1$ must have an equality at some order $j\le J$, or the
+truncated dimension would be at least $J+1$. The ideal at that order is finitely
+generated by the images of monomials of degree $j$. Equality with its product by the
+maximal ideal forces it to vanish by the generator-matrix determinant argument of
+Section~\ref{sec:s3}. Thus $R/I$ is finite dimensional, with a spanning set of at
+most $J$ lifts.
+
+Write $h'_i=h_i(v+Y)-h_i(v)$. For each $l$ the lifts multiplied by monomials in $h'$
+of degrees below $l$ span $R/\mathfrak m^l$. Indeed expand each coefficient modulo
+$I$, iterate on the remainder in $I$, and stop at $I^l\subseteq\mathfrak m^l$. If
+the $h'_i$ satisfied a nonzero polynomial relation of degree $e$, multiples of that
+relation through multiplier degree $l-1-e$ would yield at least $\binom{l-1-e+r}{r}$
+independent relations on those monomials for $l>e$. Multiplication by a nonzero
+polynomial is injective in the formal polynomial variables. The resulting span would
+have dimension at most
+\[
+        J\left(\binom{l-1+r}{r}-\binom{l-1-e+r}{r}\right)=O(l^{r-1}),
+\]
+whereas $\dim R/\mathfrak m^l=\binom{l-1+r}{r}$. This contradiction proves
+independence, which is preserved by translation.
+\end{proof}
+
+\begin{proof}[Proof of the total degree assertion of Theorem~\ref{thm:degree}]
+Use~\eqref{eq:e1} with
+\[
+       J=d^\ell,\qquad E_0=\binom{J+\ell}{\ell},\qquad
+       T=d(k+2E_0),\qquad Q_0=\binom{T+\ell}{\ell}\big(1+T(H-1)\big).
+\]
+Take the grid through degree $T$ in the free variables and $1+T(H-1)$ distinct $t$
+values. It has $Q_0$ centers. We claim that for each input at least one center keeps
+every nonzero gate nonzero and witnesses the local rank condition for a basis of the
+ratios.
+
+For $r>0$ choose the independent list of size $r$ from the proof of
+Theorem~\ref{thm:pit}. On the moving section it is independent in the first $r$
+variables over the coefficient field with $t$ and the other free variables adjoined.
+To justify this stronger formulation, set the other variables to zero as in
+Section~\ref{sec:s6}. At every finite degree a nonzero minor of the cleared ratio
+monomials in the first $r$ variables survives there, hence is nonzero with the other
+variables indeterminate. Lemma~\ref{lem:l6} applies to the first $r$ variables,
+keeping the others fixed at their generic center coordinates.
+
+In the truncated monomial basis of size $e_0=\binom{J+r}{r}\le E_0$, take the
+coefficient rows of all monomial multiples of the $g_i$ through multiplier degree
+$J$, discarding terms above order $J$. Their rank is at least $e_0-J$ at the generic
+center. Choose a nonzero minor of that size, using the empty minor if appropriate.
+Entries have degree at most $2d$ in all center coordinates $x$ and at most $2d(H-1)$
+in $t$. Multiply the minor by the product of the nonzero gates at the center. This
+gives a nonzero polynomial of the grid degrees just specified. For $r=0$ take the
+gate product alone. The claim follows by the grid test.
+
+Let $a\ge\ell$ be the number of variables available for the new map and let
+$q_*=\lceil Q_0^{1/a}\rceil$. Assign each of the $Q_0$ centers $(t_*,x_*)$ a
+different node $w$ of a Cartesian grid with $q_*$ scalars in each of $a$ variables.
+At its node prescribe the entire Taylor expansion in increments $Y$ through
+individual orders $0,\ldots,J$ of the vector
+\begin{equation}\label{eq:e20}
+               b(t_*)+A(t_*)\big(x_*+(Y_1,\ldots,Y_\ell)^{\mathsf T}\big),
+\end{equation}
+where $b(t_*)$ denotes the offset in~\eqref{eq:e1}. Set the data at any unused nodes
+to zero. In one variable a polynomial of degree below $q_*(J+1)$ whose prescribed
+expansion coefficients all vanish is divisible by the product of the $q_*$ distinct
+linear factors each raised to $J+1$. Hence it is zero. Dimension gives invertibility
+of the interpolation matrix. Apply this one-variable transformation in each variable
+successively. It gives a vector polynomial $\Phi$ of total degree at most
+$a(q_*(J+1)-1)$ having all the specified coefficients.
+
+At a successful node all nonzero gates survive. Restrict the increments to their
+first $r$ coordinates. Substituting the prescribed expansion preserves all
+coefficients through total order $J$ of the gate polynomials and the cleared
+differences in Lemma~\ref{lem:l6}. For $r>0$ the converse of that lemma proves
+independence on this restriction, hence on the full map. For $r=0$ gate survival
+suffices. The survival argument of Section~\ref{sec:s2} completes faithfulness. All
+nodes and expansions of the affine sections were fixed from the bounds alone. Since
+$Q_0=O_{k,\delta,d}(n^\delta)$,~\eqref{eq:e17} gives the matching
+order~\eqref{eq:e5}.
+\end{proof}
+
+For $k=1$ there are no ratios. Ordinary interpolation of the degree-$\delta$ simplex
+into $a$ variables suffices to preserve every single factor and hence every product.
+One can use $\lceil\binom{n+\delta}{\delta}^{1/a}\rceil$ nodes in each variable. For
+$k\ge2$ the constants in the packing proof depend on $d$. We have not proved an
+upper bound of order $n^{\delta/a}$ independent of $d$ for fully general maps. A
+threshold depending only on $k,\delta$ cannot express the tradeoff with seed
+dimension. The identity map has degree one, while~\eqref{eq:e17} grows with $n$ for
+fixed $a$.
+
+\section{Sharpness and limitations of specialization}\label{sec:sharp}
 
 The example below arranges that the sum depends only on two parameters.
 A single collision between their monomials creates a new relation on the
 ratios, although each gate survives.
 
 \begin{theorem}\label{thm:sharp}
-For $r,\delta\ge1$ the uniform threshold $\delta^{r+1}$ in
-Theorem~\ref{thm:spec} cannot be lowered. In every characteristic there
+Let $k=r+1\ge2$, $\delta\ge1$ and $d\ge\delta^k$. The threshold $\delta^{r+1}$ in
+Corollary~\ref{thm:spec} cannot be lowered. In every characteristic there
 is a field and a sum of $r+1$ products with $r$ independent ratios for
 which a substitution injective through degree $\delta^{r+1}-1$ kills
 the sum and lowers the transcendence degree of the ratios to $r-1$.
@@ -663,7 +1088,9 @@ $e_i=\delta^{k-i}$ for $0\le i\le k$ and define
      \qquad 1\le i\le k ,
 \end{equation}
 where the roots are counted with multiplicity. Each factor has total
-degree $\delta$. Since $\delta e_i=e_{i-1}$, we have
+degree $\delta$. Gate $T_i$ has formal degree $\delta e_i$, with
+maximum $\delta^k$ attained by $T_1$. This is why the example requires
+$d\ge\delta^k$. Since $\delta e_i=e_{i-1}$, we have
 \[
        u^B+\sum_{j=1}^i T_j=x_i^{e_i},\qquad
        \sum_{i=1}^k T_i=v-u^B .
@@ -686,7 +1113,6 @@ over $F(t)$ is at most $r-1$. Adjoining the specialized $T_k$ recovers
 the first $r$ gates, which still recover the independent powers.
 This proves the reverse inequality.
 \end{proof}
-
 
 \paragraph{Four quadratic products.}
 For $(k,\delta)=(4,2)$ the gates are
@@ -717,9 +1143,47 @@ vanish. The remaining terms give
 The recovery argument in Theorem~\ref{thm:sharp} remains valid even when
 this determinant vanishes identically.
 
-\section{Relation to faithful maps and rank bounds}\label{sec:context}
+\paragraph{Prescribed lines.}
+For affine $u=at+b$, $v=ct+e$ and $\delta>1$, a nonconstant $u$ gives
+unequal degrees in $v-u^B$, and a constant $u$ can collide only with a
+constant $v$. Hence every nonconstant line preserves the ratios in this
+example over $F(t)$. For $\delta=1$ the bad lines have $a=c$ and $b=e$.
 
-The algebra in Section~\ref{sec:test} explains the connection with
+The successful lines depend on the input. Given any line in
+the $(u,v)$-plane, choose a nonzero affine linear polynomial $h$ vanishing there.
+The two gates $x$ and $x+h$ have a nonconstant ratio over $F(u,v)$, and on the line
+they coincide. More generally, if injectivity through a degree bound on \emph{all}
+original variables were the only assumption on a fixed polynomial substitution, no
+finite bound in $k,\delta$ alone would suffice with $d$ unbounded. For $k=2$,
+$\delta=1$ take gates $v,u^d$ and $(u,v)=(t,t^d)$. This substitution is injective
+through degree $d-1$ and makes the ratio constant. Theorem~\ref{thm:degree} instead optimizes over the choice of the universal map.
+
+\subsection{Factor rank in finite characteristic}
+
+A bound depending only on $(k,\delta)$ for the transcendence degree of all
+individual factors in simple minimal identities is false. Here simple means common
+gcd one, and minimal means every nonempty proper subsum is nonzero. Over any field
+of characteristic $p$ let $u_1,\ldots,u_s,x,y$ be independent variables,
+\[
+        V=\operatorname{span}_{\mathbb F_p}\{u_1,\ldots,u_s\},
+        \qquad L_V(X)=\prod_{v\in V}(X+v).
+\]
+This polynomial is additive. Starting with $L_{\{0\}}(X)=X$, adjoining a direction
+$u$ replaces $L$ by $L(X)^p-L(u)^{p-1}L(X)$, by multiplying the $p$ translates and
+using $\prod_{a\in\mathbb F_p}(Z+a)=Z^p-Z$. This proves additivity by induction.
+Consequently
+\[
+                         L_V(x)+L_V(y)-L_V(x+y)=0.
+\]
+The three products are pairwise coprime by their different $(x,y)$ coefficients, and
+each is nonzero. The identity is simple and minimal. Their factors span, and
+generate as a field over the constants, all $s+2$ variables by taking differences.
+Thus both ranks equal $s+2=2+\log_p d$, where $d=p^s$. This is the logarithmic rank
+phenomenon at depth three
+(see~\cite{Rank}). The list of ratios of three gates still has
+transcendence degree at most two.
+
+Preservation of the ratio algebra in Section~\ref{sec:s2} explains the connection with
 faithful homomorphisms~\cite{BMS}. One only needs to preserve a
 transcendence basis of the ratios. In depth three, Agrawal, Saha,
 Saptharishi and Saxena~\cite{ASSS} use the Jacobian for products of
@@ -751,74 +1215,67 @@ even to lie in the radical. At $a=c=e=1$ and $b=d=f=0$ all the other
 gates vanish while every positive power of $a$ equals $1$. This only
 rules out inferring that individual containment from the identity alone.
 
-\section{Finite verification}\label{sec:checks}
+\section{Finite verification}
 
-The accompanying program \texttt{verify.py} uses exact rational
-arithmetic, prime fields and a tower of quadratic extensions of
-$\mathbb F_2$. We describe the scope of its checks. All theorems above
-are proved independently of the computation.
+The accompanying program \texttt{verify.py} uses exact arithmetic over
+the rationals, prime fields and binary extension fields. Its tests cover
+specific instances. The proofs of the general statements are independent
+of these computations.
 
-\paragraph{Joint values and norms.}
-The program compares $1{,}643$ counts from collected coefficients
-in~\eqref{eq:count} with direct counts, including repeated factors and
-the two pairings from Section~\ref{sec:intro}. For
-$h_1=x+u^2$, $h_2=y+v^2$ and a third factor $xy+uv$, it constructs
-the symbolic multiplication matrices and checks~\eqref{eq:entry}.
-The norm attains parameter degree eight. The program compares its
-factorization with the four pairs in
-$\{x,-S-x\}\times\{y,-S-y\}$, checks the value table under
-$(u,v)=(t,t^9)$ and recovers the multiplicity of the original value
-tuple by inclusion-exclusion.
+\paragraph{Norms and projections.}
+Two runs compare $1{,}643$ and $925$ upper-orthant counts obtained from
+collected coefficients with direct counts. A two-variable norm for
+$h_1=x+u^2$, $h_2=y+v^2$ and $xy+uv$ attains parameter degree eight.
+The program checks multiplication matrices, splitting over four joint
+roots and transfer of a specified tuple. It also tests twenty mixed
+change-of-basis systems, purely inseparable examples of dimensions
+eight and nine, and six moving one-variable norms. Small projections
+distinguish all $26{,}332$ binary multisets in the tested ranges.
+Seven parity pairs attain the mass bound of Lemma~\ref{lem:l4}.
 
-Twenty change-of-basis systems test mixed forms at $S=0,1$.
-Purely inseparable examples include matrices of dimensions eight and nine.
-For $(x^2-u^4)/(v-x^2)$ the value tuple from the branch $x=u^2$ persists
-under $(t,t^5)$ and disappears under $(t,t^4)$. In characteristic two
-the normalized value of $x-u^2$ is $1/2$ since the numerator is its
-square and the denominator has value zero there.
+\paragraph{Specialization and directions.}
+Ten telescopes test factorization with multiplicity, the degree budget,
+collision and the cleared Jacobian. Thirty trials sampled with replacement
+test product families. Among $890$ affine parameter pairs for telescopes,
+$840$ preserve the sum as a nonzero polynomial and $50$ kill it.
+There are also $75$ bounded-degree tests on cleared ratio monomials.
 
-\paragraph{Relations and specialization.}
-Ten instances of~\eqref{eq:tel} test factorization with multiplicities,
-telescoping, recovery of powers, the collision threshold, the cleared
-Jacobian and the new relation. The finite rank tests use ratio monomials
-through total degree three with common denominators cleared.
-Thirty additional trials, sampled with replacement, test specialization of product families.
-The program also evaluates the two radical-ideal examples above.
+For $36$ three-gate samples, the program compares the ranks of the six
+cleared ratio monomials through degree two. A scalar specialization can
+only add relations. In eight binary-field samples scalar trials were
+inconclusive. The program groups coefficients by the exponents of the two
+free variables and eliminates over $\mathbb F_2(b)$, with $b$ the symbolic
+direction parameter. All eight ranks are six. A control pair $t,bt$ has
+rank two over $\mathbb F_2$ and one over $\mathbb F_2(b)$. These tests
+concern finite relation spaces.
 
-\paragraph{Hitting sets.}
-The program checks simplex ranks and interpolation, compares the test
-with coefficient expansion on 144 small factor lists, and tests a
-32-term example with two generators. It enumerates full grids for
-\[
-        (xy+zw)(xz+yw)-x^2yz-xw(y^2+z^2)-w^2yz=0
-\]
-and detects the perturbation replacing $yz$ in the last gate by $yz+x$.
-For five variables, $w$ is the sum of the fourth and fifth coordinates.
-The counts include repetitions.
-\begin{center}
-\begin{tabular}{lrrr}
-\hline
-Working field & Variables & Curve values & Query positions \\
-\hline
-$\mathbb Q$ & 4 & 65 & $9{,}100$ \\
-$\mathbb F_{1009}$ & 5 & 609 & $213{,}150$ \\
-$\mathbb F_{2^{16}}$ & 5 & 609 & $213{,}150$ \\
-\hline
-\end{tabular}
-\end{center}
+There are $336$ symbolic direction tests, $24$ polar identities, twelve
+two-stage rank comparisons, and a cubic descent in three characteristics.
+The program also checks additive subspace identities for $s=2$ in
+characteristics two, three and five, and tensor interpolation and truncated
+local dimensions over $\mathbb Q,\mathbb F_2,\mathbb F_3$.
 
-\paragraph{Beyond the interpolation nodes.}
-Over the binary tower, let $Q(u)=\prod_{i=0}^{16}(u-c_i)$ and multiply
-each squared gate in the four-product example of Section~\ref{sec:sharp}
-by $Q(u)^2$. Their sum is $Q(u)^2(v-u^{16})^2$ by Frobenius, with formal
-degree $66$. For a single fixed free triple $(c_1,c_2,c_3)$ the script
-checks all $10{,}033$ values of one curve. All $153$ interpolation nodes
-give zero and the next value is nonzero. This illustrates why the
-construction samples beyond the nodes used to define the curve.
+\paragraph{Evaluation grids.}
+The fixed-coordinate tests compare $144$ small factor lists with coefficient
+expansion and include a $32$-term example. For four products of quadratics
+of formal degree four they enumerate $9{,}100$ positions over $\mathbb Q$
+in four variables and $213{,}150$ in five variables over each of
+$\mathbb F_{1009}$ and $\mathbb F_{2^{16}}$. A separate degree-$66$
+example on one fixed section vanishes at all $153$ interpolation nodes.
+The next of $10{,}033$ curve values detects it.
 
-These finite checks do not establish valuation extension, algebraic
-independence in unbounded degree or the universal specialization bound.
+For~\eqref{eq:e2} the program generates $460$ positions per field for
+$(n,k,\delta,d)=(4,2,1,3)$ and $299$ for $(3,1,2,2)$, checking the
+directions also away from the interpolation nodes. In the latter case
+over $\mathbb F_{1009}$ the evaluation matrix on all ten monomials
+of degree at most two has rank ten. Restricting to nine rows loses rank.
+The four-gate moving bound
+is checked arithmetically. For~\eqref{eq:e14a} with $(3,2,2,2)$ the program
+evaluates $(x+y)z-(xz+yz)$ at all $593{,}125$ positions per field.
+Adding $(x-y)^2$ yields $567{,}873$ nonzero values over $\mathbb F_{256}$
+and $578{,}815$ over $\mathbb F_{101}$. Counts include repeated positions.
 
+\clearpage
 \section*{Author contributions and use of AI}
 Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
 
@@ -888,6 +1345,13 @@ Deterministic depth-4 PIT and normalization.
 \href{https://arxiv.org/abs/2504.15143}{arXiv:2504.15143}
 (2025, revised November 2026).
 
+\bibitem{Hwang}
+H.~L.~Hwang.
+\href{https://doi.org/10.1016/0378-3758(86)90131-X}{On the structure
+of $(v,k,t)$ trades}.
+\emph{Journal of Statistical Planning and Inference} \textbf{13}
+(1986), 179--191.
+
 \bibitem{Le}
 L.~V.~H.~Le.
 Constant algebraic rank bounds for simple minimal $\Sigma^k\Pi\Sigma\Pi^d$
@@ -901,6 +1365,12 @@ J.~Mittmann, N.~Saxena and P.~Scheiblechner.
 independence in positive characteristic: A $p$-adic calculus}.
 \emph{Transactions of the American Mathematical Society} \textbf{366}
 (2014), no.~7, 3425--3450.
+
+\bibitem{Rank}
+N.~Saxena and C.~Seshadhri.
+\href{https://doi.org/10.1137/090770679}{An almost optimal rank bound
+for depth-3 identities}.
+\emph{SIAM Journal on Computing} \textbf{40} (2011), no.~1, 200--224.
 
 \bibitem{SS}
 N.~Saxena and C.~Seshadhri.

@@ -3,7 +3,7 @@
   "upload_type": "publication",
   "publication_type": "preprint",
   "publication_date": "2026-12-28",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "creators": [
     {
       "name": "Peng, Qian",
@@ -14,7 +14,7 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "<p>We construct a deterministic black-box polynomial identity test for sums of at most k products of polynomials of total degree at most δ over an arbitrary field. For fixed k and δ, the number of queries and the cost of generating them are polynomial in the number of variables and the formal degree. Small fields may require evaluation in an extension.</p><p>For r algebraically independent ratios of products over the parameter field, injectivity through degree δ<sup>r+1</sup> in the parameters preserves independence when r coordinates remain free. A single field norm records the joint values of the factors with their multiplicities, even for inseparable extensions. A telescoping example proves sharpness for a prescribed free tuple. The construction also applies to any number of summands when the transcendence degree of their ratios is bounded.</p>",
+  "description": "<p>For a sum of at most k products of polynomials of degree at most δ in n variables, with formal degree at most d per product, we construct a deterministic black-box identity test using at most C(k,δ) n<sup>δ</sup> (d+1)<sup>k</sup> evaluations. The construction works in every characteristic and allows extension-field evaluations over small fields. For fixed δ the logarithm of C is polynomially bounded in k. For quadratic factors one can take C(k,2) = 2<sup>40k³</sup>.</p><p>Moving affine sections replace the enumeration of fixed free coordinates. Small projections recover the joint valuations recorded by a field norm, including inseparable multiplicities. Successive translations preserve the coefficient algebras of short lists of factors. A shared parameter reduces the exponent of n to δ.</p><p>Over an infinite field, same-field evaluation requires at least binomial(n+δ,δ) points for d ≥ δ. The power of n is therefore optimal for fixed k, δ and d. For k ≥ 2 the optimal parameter degree of a universal map affine in min(n,k−1) free variables is of order n<sup>δ</sup> uniformly for d ≥ δ. With d fixed, the optimal total degree for arbitrary universal maps in a fixed number a ≥ k−1 of variables is of order n<sup>δ/a</sup>.</p>",
   "keywords": [
     "polynomial identity testing",
     "algebraic complexity",
@@ -22,7 +22,17 @@
     "hitting sets",
     "algebraic independence",
     "valuations",
-    "field norms"
+    "field norms",
+    "moving affine sections",
+    "polynomial substitutions"
   ],
-  "language": "eng"
+  "language": "eng",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/all-characteristic-depth4-black-box-pit",
+      "relation": "isSupplementedBy",
+      "scheme": "url",
+      "resource_type": "software"
+    }
+  ]
 }

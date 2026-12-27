@@ -3,52 +3,60 @@
 Qian Peng and Peiwei Wu · December 28, 2026  
 Correspondence with [Qian Peng](mailto:qianpeng@student.unimelb.edu.au)
 
-[Read the paper](main.pdf) · [LaTeX source](main.tex) · [Verification program](verify.py) · [Citation metadata](CITATION.cff)
+[Manuscript](main.pdf) · [LaTeX source](main.tex) · [Verification program](verify.py) · [Citation metadata](CITATION.cff)  
+[GitHub repository](https://github.com/zxcipo753/all-characteristic-depth4-black-box-pit) · [Zenodo concept DOI](https://doi.org/10.5281/zenodo.25692939)
 
-## Result
+## Main result
 
-The paper gives a deterministic black-box polynomial identity test for a sum of at most $k$ products of polynomials of total degree at most $\delta$. The formal degree bound $d$ limits the sum of the factor degrees in each product, counting repetitions. The test uses only $n,k,\delta,d$ and an evaluation oracle. Small fields can require extension-field queries because the test concerns formal identities.
+We test formal polynomial identities for sums of at most $k$ products in $n$ variables. Each factor has total degree at most $\delta$. The sum of factor degrees in each product is at most $d$, counting repetitions. The construction works over arbitrary fields. Over a small finite field the oracle may need to accept extension-field points.
 
-Put $\ell=\min(n,k-1)$, $m=n-\ell$, $B=\delta^{\ell+1}$ and $M=\binom{m+B}{B}$. Theorem 1 bounds the number of queries by
+Write $\ell=\min(n,k-1)$. The moving affine section in Theorem 1 gives a deterministic black-box hitting set of size at most
 
 $$
-\binom{n}{\ell}\binom{\ell+d}{d}\bigl(1+d(M-1)\bigr).
+\binom{\ell+d}{d}\bigl(1+d(H-1)\bigr)
+\le C(k,\delta)n^\delta(d+1)^k.
 $$
 
-For each choice of $\ell$ free coordinates, the construction combines a simplex grid on those coordinates with a polynomial curve through a second simplex grid on the remaining coordinates. When $m=0$, only the free grid is needed. The query count and construction cost are polynomial in $n,d$ for fixed $k,\delta$. With a promise that the ratios of the nonzero gates have transcendence degree at most $b$, one can use $\ell=\min(n,b)$ regardless of the number of gates.
+Equations (12)–(14) specify $H$ independently of $d$. For fixed $\delta$, the logarithm of $C$ is polynomially bounded in $k$. For quadratics, Section 7 gives $H\le n^2 2^{40k^3}$. A direct grid in (14a) gives polynomial time for fixed $\delta$, polylogarithmic $k$ in $n$ and $d=O(\log n/\log\log n)$.
 
-Theorem 2 proves the specialization criterion. Theorem 5 shows that its degree threshold is sharp when the free coordinates are prescribed. The example gives no lower bound on arbitrary hitting sets. General depth-three PIT with unrestricted top fan-in remains outside the polynomial-time guarantee.
+For four quadratic products, the power of $n$ falls from 19 in the fixed-coordinate bound (4) to 2. The new prefactor can be large. At $d=16$ the fixed-coordinate bound is smaller at $n=100$, while the compressed moving bound is smaller at $n=500$. The program checks these two comparisons arithmetically.
+
+## Optimality and scope
+
+- **Evaluation points.** When $d\ge\delta$, one gate includes every polynomial of degree at most $\delta$. Same-field evaluation therefore requires at least $\binom{n+\delta}{\delta}$ points. Over an infinite field this matches the power of $n$ for fixed $k,\delta,d$.
+- **Parameter degree.** For $k\ge2$ over an infinite field, a universal substitution faithful for gate ratios and affine in $b=\ell$ free variables has optimal degree $\Theta_{k,\delta}(n^\delta)$ in its one additional parameter, uniformly for $d\ge\delta$. For another fixed $b$, the dimension lower bound is $\Omega_{b,\delta}(n^\delta)$. Padding works when $b\ge\ell$.
+- **Total degree.** With $k,\delta,d$ fixed, $k\ge2$, $d\ge\delta$, and a fixed number $a\ge k-1$ of variables, Theorem 2 gives the optimal order $\Theta_{k,\delta,d,a}(n^{\delta/a})$ for arbitrary universal polynomial substitutions over an infinite field.
+- **Prescribed coordinates.** Corollary 1 gives the sufficient parameter threshold $\delta^{r+1}$ for $r$ independent ratios. The telescope in Section 9 takes $k=r+1$ and requires $d\ge\delta^k$. Its sharpness concerns the prescribed choice of free coordinates.
+
+The results leave open a uniform joint polynomial exponent in $k,\delta$ and quasipolynomial testing for general depth-three circuits of unrestricted top fan-in.
 
 ## Reproduce the finite checks
 
-Run the following from the directory containing the paper with Python 3.8 or later. The program uses the standard library, a fixed random seed and exact arithmetic. It requires no network or input files. Keep assertions enabled.
+Run from this directory with Python 3.8 or later and assertions enabled. The program uses only the standard library, fixed random seeds and exact arithmetic. It reads no external files.
 
-```sh
+~~~sh
 OMP_NUM_THREADS=1 python3 -B verify.py
-```
+~~~
 
-A successful run ends in `PASS` and exits with status 0. The program checks symbolic norm identities, repeated joint diagonals, the degree threshold, finite coefficient ranks, interpolation and hitting-set evaluations. Thirty additional trials, sampled with replacement, test specialization of product families.
+The program runs the fixed-coordinate and moving-section tests in sequence. Success ends with **PASS** and exit status 0. Section 10 describes which instances are checked. The proofs establish the universal statements.
 
-For four quadratic products of formal degree four, the full grid sizes include repeated positions.
+| Computation | Scope |
+| --- | --- |
+| Joint values and small projections | Two sets of upper-orthant counts, 26,332 binary multisets and seven parity pairs |
+| Specialization | Ten factored telescopes, 30 product-family trials sampled with replacement and 890 affine parameter pairs |
+| Three-gate ratio samples | 36 finite relation spaces through degree two, including eight ranks computed over $\mathbb F_2(b)$ by grouping the two free-variable exponents |
+| Fixed-coordinate grids | 9,100 positions over $\mathbb Q$ and 213,150 each over $\mathbb F_{1009}$ and $\mathbb F_{2^{16}}$ |
+| Moving sections | Small grids of 460 and 299 positions, direction checks away from the interpolation nodes, and a ten-column quadratic evaluation matrix |
+| Direct quadratic grid | 593,125 positions in each of $\mathbb F_{256}$ and $\mathbb F_{101}$, including repetitions |
+| Local tests | Truncated lengths and tensor Taylor interpolation over $\mathbb Q,\mathbb F_2,\mathbb F_3$ |
 
-| Field | Variables | Curve values | Query positions |
-| --- | ---: | ---: | ---: |
-| $\mathbb Q$ | 4 | 65 | 9,100 |
-| $\mathbb F_{1009}$ | 5 | 609 | 213,150 |
-| $\mathbb F_{2^{16}}$ | 5 | 609 | 213,150 |
+## Integrity and build
 
-A separate degree-66 example checks 10,033 curve values at one fixed free triple. The first nonzero value is at index 153, immediately after the interpolation nodes. Section 9 gives the precise scope of the computations. The general assertions about valuations, independence and hitting sets follow from the proofs in the paper.
+The manifest covers the other six files, including the hidden Zenodo metadata. Check it before rebuilding, since a fresh compilation may change PDF metadata.
 
-## Build and integrity
-
-Check the distributed files before rebuilding. The manifest covers the six other files, including the hidden Zenodo metadata file.
-
-```sh
+~~~sh
 shasum -a 256 -c SHA256SUMS.txt
-```
-
-Build the self-contained LaTeX source with Tectonic. The bibliography is included in the source. A local rebuild can change PDF metadata and its checksum.
-
-```sh
 tectonic main.tex
-```
+~~~
+
+The bibliography is included in the LaTeX source.
