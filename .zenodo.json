@@ -1,0 +1,28 @@
+{
+  "title": "Specializing products of bounded-degree polynomials over arbitrary fields",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-28",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "<p>We construct a deterministic black-box polynomial identity test for sums of at most k products of polynomials of total degree at most δ over an arbitrary field. For fixed k and δ, the number of queries and the cost of generating them are polynomial in the number of variables and the formal degree. Small fields may require evaluation in an extension.</p><p>For r algebraically independent ratios of products over the parameter field, injectivity through degree δ<sup>r+1</sup> in the parameters preserves independence when r coordinates remain free. A single field norm records the joint values of the factors with their multiplicities, even for inseparable extensions. A telescoping example proves sharpness for a prescribed free tuple. The construction also applies to any number of summands when the transcendence degree of their ratios is bounded.</p>",
+  "keywords": [
+    "polynomial identity testing",
+    "algebraic complexity",
+    "depth-four circuits",
+    "hitting sets",
+    "algebraic independence",
+    "valuations",
+    "field norms"
+  ],
+  "language": "eng"
+}

@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying manuscript when using the results or the verification program."
+type: software
+title: "Specializing products of bounded-degree polynomials over arbitrary fields"
+authors:
+  - family-names: Peng
+    given-names: Qian
+    email: qianpeng@student.unimelb.edu.au
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+  - family-names: Wu
+    given-names: Peiwei
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+version: 1.0.0
+date-released: 2026-12-28
+repository-code: "https://github.com/zxcipo753/all-characteristic-depth4-black-box-pit"
+abstract: >-
+  Exact finite checks for a deterministic black-box polynomial identity test
+  for sums of products of bounded-degree polynomials. The program checks
+  examples of the field norm, joint valuations, sharp specialization threshold
+  and explicit hitting set over the rationals and finite fields.
+keywords:
+  - polynomial identity testing
+  - algebraic complexity
+  - algebraic independence
+  - hitting sets
+  - valuations
+preferred-citation:
+  type: unpublished
+  title: "Specializing products of bounded-degree polynomials over arbitrary fields"
+  authors:
+    - family-names: Peng
+      given-names: Qian
+      email: qianpeng@student.unimelb.edu.au
+      orcid: "https://orcid.org/0009-0009-2486-2485"
+    - family-names: Wu
+      given-names: Peiwei
+      orcid: "https://orcid.org/0009-0008-3096-1669"
+  year: 2026
+  month: 12
+  date-released: 2026-12-28

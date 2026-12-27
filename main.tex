@@ -1,0 +1,917 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.1in,top=1in,bottom=1.05in,footskip=30pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Specializing products of bounded-degree polynomials over arbitrary fields},
+  pdfauthor={Qian Peng and Peiwei Wu},
+  pdfsubject={Deterministic black-box polynomial identity testing for depth-four circuits},
+  pdfkeywords={polynomial identity testing, algebraic independence, valuations, field norms}
+}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{corollary}{Corollary}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\model}{\Sigma^{[k]}\Pi\Sigma\Pi^{[\delta]}}
+\setcounter{secnumdepth}{1}
+\setlength{\emergencystretch}{1.3em}
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+
+\title{Specializing products of bounded-degree\\polynomials over arbitrary fields}
+\author{Qian Peng\thanks{Corresponding author: \texttt{qianpeng@student.unimelb.edu.au}} \and Peiwei Wu}
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a deterministic black-box polynomial identity test for sums of at most
+$k$ products of polynomials of total degree at most $\delta$ over an arbitrary
+field. For fixed $k$ and $\delta$, the number of queries and the cost of
+constructing the hitting set are polynomial in the number of variables and
+the formal degree. We allow evaluations in an extension field when necessary.
+The key step is a specialization theorem for $r$ algebraically independent
+ratios of products. After a suitable choice of $r$ free coordinates, it
+suffices to preserve nonvanishing through degree $\delta^{r+1}$ in the
+remaining coordinates, regardless of the number or multiplicities of the
+factors. A single field norm records their joint valuations, including
+multiplicities in inseparable extensions. A telescoping family shows that
+the degree threshold is sharp for a prescribed set of free coordinates.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A product of nonzero polynomials can be kept nonzero by a substitution
+that preserves each factor. For a sum of products there is a second
+obstacle. The products can all survive and still cancel after substitution.
+We show that one can prevent this cancellation by protecting low-degree
+polynomials in all but a few coordinates. The degree needed depends only
+on the number of summands and the degrees of their factors.
+
+Let $F$ be a field and let $z=(z_1,\ldots,z_n)$ be commuting variables.
+We consider depth-four circuits of type $\model$, written as
+\[
+ f(z)=\sum_{i=1}^k T_i(z),\qquad T_i=c_i\prod_j P_{ij}(z),\qquad
+ \deg P_{ij}\le\delta,\qquad \sum_j\deg P_{ij}\le d .
+\]
+Here $c_i\in F$, the $P_{ij}\in F[z]$ may be inhomogeneous, and repetitions
+count with multiplicity. Empty products equal $1$. We allow zero gates
+and apply the degree bounds to the nonzero gates. We take $n,k,\delta,d\ge1$,
+increasing a zero degree bound to one if necessary.
+
+The input consists of these four bounds and evaluation access to $f$.
+Polynomial identity testing (PIT) asks whether $f=0$ as a formal polynomial.
+A hitting set is a set of points at which every nonzero polynomial in
+the class has at least one nonzero evaluation. We allow the oracle to accept points over an effective
+extension of $F$. This matters even in one variable, since $z^q-z$ vanishes
+at every element of $\mathbb F_q$.
+
+\begin{theorem}[Hitting set]\label{thm:pit}
+Put
+\[
+ \ell=\min(n,k-1),\qquad m=n-\ell,\qquad B=\delta^{\ell+1},
+ \qquad M=\binom{m+B}{B}.
+\]
+There is an explicit hitting set of size at most
+\begin{equation}\label{eq:size}
+ \binom n\ell\binom{\ell+d}{d}\bigl(1+d(M-1)\bigr).
+\end{equation}
+For $m>0$, it suffices to have $1+d(M-1)$ distinct scalars in the working
+field. For $m=0$, $d+1$ suffice. Given these scalars, the number of field
+operations outside the oracle is polynomial in $n,d$ and the bound
+\eqref{eq:size}. In particular, for fixed $k,\delta$ the test runs in
+polynomial time in the arithmetic model in every characteristic.
+\end{theorem}
+
+For four products of quadratics in $n\ge3$ variables, we leave three
+coordinates free. In the other coordinates the relevant degree is $16$,
+however many quadratics occur. Bound~\eqref{eq:size} is then $O(n^{19}d^4)$.
+The exponent is large, and the construction gives no polynomial or
+quasipolynomial guarantee for general depth-three circuits with unrestricted
+top fan-in.
+
+\subsection{The characteristic issue}
+
+For linear factors, Saxena and Seshadhri~\cite{SS} obtained an all-field
+black-box test in time $\operatorname{poly}(nd^k)$. For bounded-degree
+factors, Beecken, Mittmann and Saxena~\cite{BMS} handled two summands and
+showed how a rank bound for simple minimal identities would yield a test
+more generally. In characteristic zero, Garg, Oliveira and
+Sengupta~\cite{GOS} proved such bounds for three summands, and Garg,
+Oliveira, Sengupta, Shalmon and Shpilka~\cite{GOSSS} did so for quadratic
+factors and fixed $k$. Le~\cite{Le} reports a characteristic-zero rank
+bound for every fixed pair $k,\delta$.
+
+The three-summand case also has a different solution in arbitrary
+characteristic. Guo and Wang~\cite[Theorem~1.1 and Corollary~1.2]{GW}
+used normalization under the hypothesis that one summand is squarefree
+after homogenization to the common degree. Guo~\cite{Guo3} removed that
+hypothesis by combining normalization with the Mason--Stothers theorem.
+
+For fixed $k,\delta$, Dutta, Dwivedi and Saxena~\cite{DDS} gave a
+quasipolynomial-time black-box test in characteristic zero or sufficiently
+large characteristic. In characteristic zero Guo~\cite[Theorem~1.2]{Guo}
+gave a polynomial-time test. His proof uses successive residues of
+logarithmic differentials to obtain linearly independent valuation vectors
+and controls the values of the bounded-degree factors under specialization.
+We use the same principle of preserving factor values. The difficulty in
+characteristic $p$ is visible in the single product $x^{p^a}$ for $a\ge1$.
+Its differential vanishes even though it is transcendental, and all its
+factors can be linear. A valuation with $v(x)\ne0$ still records the
+nonzero multiple $p^a v(x)$ in an ordered group.
+
+\subsection{Specializing the parameters}
+
+Split the variables into a free tuple $x$ and a parameter tuple $u$.
+For an extension field $K'$ of $F$, call a substitution $\phi:F[u]\to K'$
+\emph{injective through degree $b$} if it is an $F$-algebra map and kills
+no nonzero polynomial of total degree at most $b$. We apply $\phi$ to the
+coefficients of polynomials in $x$ and to quotients whose denominators
+survive.
+
+\begin{theorem}[Specialization of products and ratios]\label{thm:spec}
+Let $x=(x_1,\ldots,x_r)$ with $r\ge1$, let $K=F(u)$, and let
+$P_1,\ldots,P_s\in F[u,x]$ be nonzero of total degree at most $\delta$.
+For $1\le i\le r$ put
+\[
+ R_i=c_i\prod_{j=1}^s P_j^{a_{ij}},\qquad
+ c_i\in F^\times,\qquad a_{ij}\in\mathbb Z .
+\]
+Suppose $R_1,\ldots,R_r$ are algebraically independent over $K$.
+If $\phi:F[u]\to K'$ is injective through degree $\delta^{r+1}$, then all
+$\phi(P_j)$ are nonzero and $\phi(R_1),\ldots,\phi(R_r)$ are algebraically
+independent over $K'$ in $K'(x)$.
+\end{theorem}
+
+There is no bound on $s$ or on the absolute values of the exponents.
+Allowing negative exponents saves a free coordinate. Dividing $f$ by
+one nonzero gate leaves at most $k-1$ nonconstant ratios. If $r$ of them
+form a transcendence basis over $F$, a choice of $n-r$ parameters makes
+these $r$ ratios independent over $F(u)$. Section~\ref{sec:test} explains
+why preserving this one sublist protects every nonzero element of the
+algebra generated by the ratios. The same proof gives a test under a
+bound on the transcendence degree of the ratios, even for arbitrarily
+many gates.
+
+\paragraph{Why one norm suffices.}
+Assign the independent ratios independent values and extend the valuation
+to $K(x)$. The values of the factors then span a rational vector space of
+dimension $r$. Choose factors $h_1,\ldots,h_r$ whose values form a basis.
+With an indeterminate $S$, the map
+\[
+               H_i=x_i^\delta+S h_i \qquad (1\le i\le r)
+\]
+serves two purposes. At $S=0$ it gives a monomial basis calculation.
+With $S$ of sufficiently negative value it reveals the values of the $h_i$.
+
+It is essential to match the values of all the factors at the same point
+of a fiber. For example, the lists of pairs
+\[
+                 (0,0),(1,1) \qquad\text{and}\qquad (0,1),(1,0)
+\]
+agree in each coordinate separately. Adding the coordinates, as one
+does for a product, gives $0,2$ in the first list and $1,1$ in the second.
+To keep track of the pairing we take the norm of a single generic linear
+combination of all the factors and $1$. A weighted leading term of this
+norm counts the points satisfying any prescribed set of lower bounds on
+their values. The counts include multiplicities even in small characteristic.
+The norm has degree at most $\delta^r\delta$ in the parameters when $H$
+is kept formal. This is the source of the exponent in Theorem~\ref{thm:spec}.
+
+\section{Coordinates and valuations}\label{sec:valuation}
+
+\paragraph{Coordinate exchange.}
+An algebraically independent list $b_1,\ldots,b_r$ in $F(z_1,\ldots,z_n)$
+can be completed to a transcendence basis by $n-r$ of the coordinates.
+To see this, start with the coordinate basis. Suppose we have inserted
+$b_1,\ldots,b_{i-1}$ at the front of the basis, leaving a tail of
+coordinates. The element $b_i$ is transcendental over the prefix and
+algebraic over the full basis. Take the first coordinate $y$ of the tail
+whose inclusion makes $b_i$ algebraic, and write $L$ for the field
+generated by the entries preceding $y$.
+
+Clearing denominators gives a polynomial relation between $b_i$ and $y$
+over $L$. Since $b_i$ is transcendental over $L$, this is a nonzero
+polynomial in $y$ over $L(b_i)$. Thus $y$ is algebraic over $L(b_i)$.
+The remaining tail stays independent over $L(y,b_i)$ because this field
+is algebraic over $L(y)$. In particular it is independent over $L(b_i)$.
+Replacing $y$ by $b_i$ and moving $b_i$ to the end of the prefix
+therefore gives another transcendence basis. Iteration proves the assertion.
+
+\paragraph{Values and independence.}
+We use lexicographic order on $\mathbb Q^a$. A valuation $v$ takes
+nonzero field elements to this ordered additive group and satisfies
+\[
+ v(0)=+\infty,\qquad v(AB)=v(A)+v(B),\qquad
+ v(A+B)\ge\min\{v(A),v(B)\}.
+\]
+A sum with a unique term of smallest value has that value, by applying
+the inequality also after subtraction. A valuation is trivial on a
+subfield if all its nonzero elements have value zero.
+
+On a rational function field over a trivially valued field, give the
+indeterminates $\mathbb Q$-linearly independent weights. Distinct monomials
+have distinct weights. Taking the least weight in a polynomial, then
+subtracting values on quotients, gives a valuation since the least terms
+multiply. Conversely, elements of $\mathbb Q$-linearly independent
+values are algebraically independent over any trivially valued subfield.
+In a purported relation the monomial of least value could not cancel.
+
+We will also adjoin an indeterminate $S$ to a valued field. Prepend a
+zero to each old value and give $S$ value $(-1,0,\ldots,0)$. The term of
+highest $S$-degree, including its coefficient, determines the value of
+a polynomial. This rule again extends to fractions.
+
+\paragraph{Extension across algebraic fields.}
+A valuation of $E$ with values in $\mathbb Q^a$ extends to every algebraic
+extension $L/E$ with values in the same group. We recall the valuation-ring
+argument (see also~\cite{Stacks}) to make the role of inseparability clear.
+
+Let $O$ be the ring of nonnegative values in $E$ and $\mathfrak m$ the
+ideal of positive values. By Zorn's lemma choose a maximal local subring
+$A$ of $L$ containing $O$ whose maximal ideal $\mathfrak n$ contracts to
+$\mathfrak m$. Here the order is inclusion with contraction of maximal
+ideals. The union of a chain is local since every element outside the
+union of the ideals is already a unit at some stage.
+
+If $y\notin A$, then $\mathfrak n A[y]=A[y]$. Otherwise a maximal ideal
+containing $\mathfrak n A[y]$ contracts to $\mathfrak n$, and localization
+there would strictly enlarge $A$. Thus $1=\sum_{i=0}^h a_i y^i$ with
+$a_i\in\mathfrak n$ and $h>0$. Multiplying by $y^{-h}$ and dividing by
+the unit $1-a_0$ gives a monic equation for $y^{-1}$. Consequently
+$C=A[y^{-1}]$ is a finite $A$-module. If $\mathfrak n C=C$, a column $w$
+of module generators would satisfy $w=Dw$ with all entries of $D$ in
+$\mathfrak n$. The determinant of $I-D$ is a unit, forcing $w=0$,
+a contradiction. Hence $\mathfrak n C$ is proper and the same localization
+argument gives $y^{-1}\in A$.
+
+The group $L^\times/A^\times$ is therefore totally ordered by
+$[a]\ge[b]$ if $a/b\in A$, and $a\mapsto[a]$ is a valuation.
+We have $A\cap E=O$ because the inverse of any element of $E$ of negative
+value lies in $\mathfrak n$. The original value group thus embeds as
+an ordered subgroup. For $y\in L^\times$, at least two terms in a
+polynomial equation for $y$ over $E$ have equal least value.
+Comparing those terms shows that $m[y]$ lies in the original group
+for some positive integer $m$. Divide this value by $m$ in $\mathbb Q^a$.
+Passing to common multiples proves that this assignment is well defined
+and additive. It preserves order because multiplication by a positive
+integer preserves and reflects sign. This proves the extension assertion.
+
+\section{Recovering joint values from coefficients}\label{sec:joint}
+
+\begin{lemma}\label{lem:joint}
+Let $p_{\nu j}\ne0$ lie in a field with valuation $v$ taking values in $\mathbb Q^a$. For
+\[
+ N(Z,Y)=\prod_{\nu=1}^D\left(Z+\sum_{j=1}^s Y_j p_{\nu j}\right),
+\]
+the coefficient values of $N$ determine the multiset of rows
+$(v(p_{\nu 1}),\ldots,v(p_{\nu s}))$ for $1\le\nu\le D$. A missing
+monomial has coefficient value $+\infty$.
+\end{lemma}
+
+\begin{proof}
+Fix thresholds $b_1,\ldots,b_s\in\mathbb Q^a$. Give $Z$ weight zero
+and $Y_j$ weight $-b_j$. Among the terms of least weighted value
+(coefficient value plus monomial weight), choose one of largest
+$Z$-exponent. We claim that this exponent is
+\begin{equation}\label{eq:count}
+ \#\{\nu : v(p_{\nu j})\ge b_j\ \text{for every }j\}.
+\end{equation}
+
+For a term $cZ^zY^\beta$, break all remaining ties by lexicographically maximizing
+\[
+ \left(-v(c)+\sum_j\beta_j b_j,\ z,\ \beta_1,\ldots,\beta_s\right).
+\]
+These tuples add under multiplication. In each linear factor the maximizing
+term is unique. The product of the selected terms has a strictly larger
+tuple than any other selection, since lexicographic order is translation
+invariant. Every other contribution to the \emph{same} monomial therefore
+has strictly larger coefficient value. The selected contribution survives
+collection with its value unchanged. For any other monomial, collection
+can only increase its coefficient value or annihilate it. Thus the maximum
+can be read from the collected coefficients.
+
+In a single factor $Z$ wins precisely when every $v(p_{\nu j})\ge b_j$,
+including equality. This proves~\eqref{eq:count}. For example, in characteristic $p$ the product $(Z+tY)^p$ has
+only the terms $Z^p$ and $t^pY^p$. At threshold $v(t)$ the tie goes to
+$Z^p$, whose exponent records all $p$ copies as an integer.
+
+For the two lists in Section~\ref{sec:intro}, use the threshold pair
+$(1,1)$. The first list has one row above or equal to both thresholds.
+The second has none. Thus the largest $Z$-exponents among the least
+terms are $1$ and $0$, respectively.
+
+These upper-orthant counts determine the multiset. On the union of the
+supports of two candidate multisets, work downwards in the coordinatewise
+partial order. At a point $b$, subtract from the count at $b$ the already
+known multiplicities of the points strictly above $b$. This recovers
+the multiplicity at $b$.
+\end{proof}
+
+\section{A finite extension and its norm}\label{sec:norm}
+
+Let $h_1,\ldots,h_r$ be any $r$ factors among the $P_j$ of
+Theorem~\ref{thm:spec}. Section~\ref{sec:transfer} specifies the choice
+using a valuation. Take $S$ indeterminate and put
+\[
+ H_i=x_i^\delta+S h_i(u,x),\qquad
+ \mathcal B=\{0,\ldots,\delta-1\}^r,\qquad D=|\mathcal B|=\delta^r .
+\]
+Write $|b|=\sum_i b_i$. We keep the parameters $u$ among the polynomial
+variables in the next change of basis. This ensures that no denominator
+depending on $u$ will have to survive specialization.
+
+\begin{lemma}\label{lem:basis}
+The $H_i$ are algebraically independent over $K(S)$, where $K=F(u)$.
+Over $E=K(S,H)$ the field $K(S,x)$ has basis $(x^b)_{b\in\mathcal B}$.
+The matrix $A_j$ of multiplication by $P_j$ in this basis has entries
+in $F(S)[u,H]$. With columns indexed by inputs, each nonzero entry satisfies
+\begin{equation}\label{eq:entry}
+              \deg_u(A_j)_{cb}\le\delta+|b|-|c| .
+\end{equation}
+The same formulas give the multiplication matrices after any substitution
+$\phi:F[u]\to K'$, with $H_i$ replaced by $x_i^\delta+S\phi(h_i)$.
+\end{lemma}
+
+\begin{proof}
+For each nonnegative integer $L$ consider the family
+\[
+ u^\gamma H^\alpha x^b,\qquad b\in\mathcal B,\qquad
+ |\gamma|+\delta|\alpha|+|b|\le L .
+\]
+This family has total $(u,x)$-degree at most $L$. At $S=0$ it is the
+monomial basis through degree $L$, since division by $\delta$ writes
+each $x$-exponent vector uniquely as $\delta\alpha+b$. Its coefficient
+determinant in $F[S]$ is $\pm1$ at zero, so it is a basis over $F(S)$.
+
+Clearing denominators in any relation among the $H_i$ over $K(S)$
+would contradict independence at some finite $L$. The same holds for
+the $x^b$ over $E$. Their $E$-span contains $K(S)[x]$ and is closed
+under multiplication by the expansion above. In this finite-dimensional
+domain, multiplication by a nonzero element is injective and hence
+surjective. The span is therefore the field $K(S,x)$.
+
+Expand $P_jx^b$ at $L=\delta+|b|$. Every monomial $u^\gamma H^\alpha$
+in the coefficient of $x^c$ satisfies
+\[
+              |\gamma|+\delta|\alpha|\le\delta+|b|-|c| .
+\]
+This gives~\eqref{eq:entry} with denominators in $F[S]\setminus\{0\}$.
+After substitution the basis argument in $x$ over $K'(S)$ still works
+at $S=0$, even if some $h_i$ drop in degree. Uniqueness of expansion
+identifies the specialized matrices.
+\end{proof}
+
+\paragraph{Degree of the norm.}
+With new indeterminates $Z,Y_1,\ldots,Y_s$, form
+\begin{equation}\label{eq:norm}
+ \mathcal N(Z,Y)=\det\!\left(ZI_D+\sum_{j=1}^s Y_j A_j\right).
+\end{equation}
+This is the field norm of $Z+\sum_j Y_jP_j$ after adjoining $Z,Y$ to the
+two fields. Regard $H$ as a tuple of indeterminates. For a determinant
+permutation $\pi$, the degree in $u$ of each contribution to a coefficient
+in $Z,Y,H$ is at most
+\begin{equation}\label{eq:degree}
+ \sum_{b\in\mathcal B}(\delta+|b|-|\pi(b)|)=D\delta=\delta^{r+1}.
+\end{equation}
+A $Z$ on the diagonal also satisfies the entry bound. The input and
+output basis degrees cancel in the sum. In particular the number of
+matrices in~\eqref{eq:norm} has no effect on the degree bound.
+
+\paragraph{Splitting with multiplicities.}
+Write $M_i$ for multiplication by $x_i$. Take a finite extension of $E$
+containing $K(S,x)$ in which the characteristic polynomials of all the
+$M_i$ split. The $M_i$ commute and can be simultaneously triangularized.
+Indeed, an eigenspace of the first is invariant under all the others.
+Successively taking eigenspaces inside it gives a common eigenline.
+Induction on the quotient gives a flag, since characteristic polynomials
+on invariant subspaces and quotients still split.
+
+One joint diagonal can be prescribed. The nonzero row
+$\lambda=(x^b)_{b\in\mathcal B}$ satisfies $\lambda M_i=x_i\lambda$ for
+every $i$. Triangularize first on the common invariant hyperplane
+$\ker\lambda$. On the one-dimensional quotient the $M_i$ act by the
+original $x_i$ simultaneously.
+
+Let $a_\nu$ be the tuple of diagonal entries in position $\nu$.
+Since $A_j=P_j(u,M_1,\ldots,M_r)$, we obtain
+\begin{equation}\label{eq:split}
+ \mathcal N(Z,Y)=
+ \prod_{\nu=1}^{D}\left(Z+\sum_{j=1}^s Y_jP_j(u,a_\nu)\right).
+\end{equation}
+Each $P_j(u,a_\nu)$ is nonzero since $A_j$ is invertible. All $D$
+positions count, even when joint diagonals coincide. The argument
+also works after specialization if every specialized factor is nonzero.
+
+\section{Transferring independence}\label{sec:transfer}
+
+We construct valuations separately on the two sides of the substitution.
+Matching their weights on the deformed coordinates will let us compare
+the norms coefficient by coefficient.
+
+\begin{proof}[Proof of Theorem~\ref{thm:spec}]
+Give $K(R_1,\ldots,R_r)$ the monomial valuation $v_0$ trivial on $K$ with
+$v_0(R_i)=e_i$, the $i$th unit vector of lexicographically ordered
+$\mathbb Q^r$. This is possible by independence over $K$. By coordinate
+exchange, $K(x)$ is algebraic over $K(R_1,\ldots,R_r)$, so $v_0$ extends
+to $K(x)$. Since
+\[
+                      e_i=\sum_{j=1}^s a_{ij}v_0(P_j),
+\]
+the factor values span $\mathbb Q^r$. Choose factors $h_1,\ldots,h_r$
+with linearly independent values $w_i=v_0(h_i)$ and form $H$ as in
+Section~\ref{sec:norm}.
+
+Extend the valuation to $K(x)(S)$ by giving $S$ value $(-1,0)$, with
+the final $r$ coordinates written as one block. Denote this valuation
+by $v$. Then
+\[
+              v(H_i)=(-1,w_i),\qquad v(R_i)=(0,e_i),
+\]
+since $S h_i$ has strictly smaller first coordinate than $x_i^\delta$.
+The weights of $S,H_1,\ldots,H_r$ are linearly independent over
+$\mathbb Q$, as is seen first in the last $r$ coordinates and then in the
+first. Thus the restriction to $K(S,H)$ is the monomial valuation with
+these weights. Extend $v$ from $K(x)(S)$ to the splitting field
+in~\eqref{eq:split}.
+
+Write $P'_j=\phi(P_j)$ and $H'_i=x_i^\delta+S\phi(h_i)$. Each $P'_j$ is
+nonzero, since any nonzero coefficient of $P_j$ as a polynomial in $x$
+has $u$-degree at most $\delta$ and survives. By
+Lemma~\ref{lem:basis}, $S,H'_1,\ldots,H'_r$ are algebraically independent
+over $K'$. Give them the same weights as $S,H_1,\ldots,H_r$, trivially
+valuing $K'$. Extend this valuation $v'$ to $K'(S,x)$ and then to the
+new splitting field. This construction makes no assumption on the
+specialized ratios.
+
+Fix a coefficient $C$ of $Z^zY^\beta$ in~\eqref{eq:norm}.
+Lemma~\ref{lem:basis} and~\eqref{eq:degree} give a nonzero $g(S)\in F[S]$
+such that
+\[
+ g(S)C=\sum_{j,\alpha} q_{j,\alpha}(u)S^j H^\alpha,\qquad
+ q_{j,\alpha}\in F[u],\qquad \deg_u q_{j,\alpha}\le\delta^{r+1}
+\]
+for every nonzero coefficient in this expansion. The corresponding
+coefficient $C'$ of the new norm satisfies the same formula with $H'$
+and $\phi(q_{j,\alpha})$. Injectivity through degree $\delta^{r+1}$
+preserves the support in $(j,\alpha)$ exactly. The value of a surviving
+term on either side is
+\[
+                 \left(-j-|\alpha|,\ \sum_i\alpha_i w_i\right).
+\]
+Distinct pairs give distinct values. Thus both sums have the same
+minimum, including $+\infty$ for empty support. Subtracting the common
+value $(-\deg g,0)$ gives $v(C)=v'(C')$.
+
+Apply Lemma~\ref{lem:joint} to the two factorizations~\eqref{eq:split}.
+The original tuple $x$ occurs on one joint diagonal. There is therefore
+a \emph{single} specialized joint diagonal $a'$ with
+\[
+               v'(P'_j(a'))=(0,v_0(P_j))\qquad(1\le j\le s).
+\]
+All these factors are nonzero. Hence $R'_i=\phi(R_i)$ can be evaluated
+at $a'$, and $v'(R'_i(a'))=(0,e_i)$. These values imply algebraic
+independence of the evaluated tuple over $K'$.
+
+Finally, suppose a nonzero polynomial $Q$ over $K'$ satisfied
+$Q(R'_1,\ldots,R'_r)=0$ in $K'(x)$. For each $j$ put
+\[
+ m_j=\max\left(\{0\}\cup
+        \left\{-\sum_i\beta_i a_{ij} : \beta\in\supp Q\right\}\right).
+\]
+Then $\prod_j(P'_j)^{m_j}Q(R'_1,\ldots,R'_r)$ is the zero polynomial
+in $K'[x]$. Evaluate at $a'$ and divide by the nonzero product.
+This contradicts the independence just proved.
+\end{proof}
+
+\section{The hitting set}\label{sec:test}
+
+Theorem~\ref{thm:spec} gives a criterion for a successful specialization.
+The algorithm constructs its queries using the four numerical bounds.
+It never computes a valuation, a norm, a transcendence basis or a factor
+of the input.
+
+\subsection{Choosing the free coordinates}
+
+Suppose $f\ne0$. Discard zero gates in the proof and choose $T_1\ne0$
+after reordering. Write
+\[
+                     f/T_1=1+\sum_{i>1} T_i/T_1 .
+\]
+Choose a maximal algebraically independent sublist $b=(b_1,\ldots,b_r)$
+of the ratios over $F$. Then $r\le\ell$. By Section~\ref{sec:valuation},
+there are $n-r$ coordinates $u$ completing $b$ to a transcendence basis.
+Let $x$ be the other $r$ coordinates. Clearing coefficients of a relation
+shows that $b$ is independent over $F(u)$.
+
+Let $\phi$ be injective through degree $\delta^{r+1}$ on $F[u]$.
+Every nonzero factor survives, including factors of gates outside the
+chosen list. Thus $\phi$ acts on the localization of $F[u,x]$ obtained
+by inverting all nonzero gates. It need not extend to $F(u)$.
+For $r>0$, Theorem~\ref{thm:spec} gives independence of $\phi(b)$ over
+$K'$. For $r=0$ the empty list is independent and the required degree
+is just $\delta$.
+
+The faithful-map argument of~\cite{BMS} now works in the algebra
+$A=F[T_i/T_1:i>1]$. Every nonzero $a\in A$ is algebraic over $F(b)$
+by maximality of the sublist. A minimal equation for $a$, after clearing
+coefficients, gives
+\[
+        A_0(b)+A_1(b)a+\cdots+A_h(b)a^h=0,\qquad
+        A_j\in F[X_1,\ldots,X_r],\qquad A_0\ne0 .
+\]
+A zero constant term would have allowed division by $a$. The equation
+specializes in the localization, and $A_0(\phi(b))\ne0$ by independence
+over $F$. Thus $\phi(a)\ne0$. Apply this to $a=f/T_1$ and multiply
+back by $\phi(T_1)$.
+
+We can leave any extra $\ell-r$ coordinates $w$ of $u$ free. Write
+$u=(u_0,w)$, so $u_0$ has length $m$. Given a substitution on $u_0$
+injective through degree $B$,
+adjoin $w$ as indeterminates to the target field. The extended
+substitution on $u$ remains injective through degree $B$. Indeed, expand in $w$ and
+protect any one nonzero coefficient. Since $B\ge\delta^{r+1}$, at least
+one choice of $\ell$ free coordinates will work.
+
+\subsection{Interpolation and queries}
+
+For integers $a,b\ge0$, take distinct scalars $c_0,\ldots,c_b$ in a
+working field $W\supseteq F$. Counting tuples with one slack coordinate
+gives $\binom{a+b}{b}$ points in the simplex grid
+\[
+ \mathcal L(a,b)=
+ \{(c_{\alpha_1},\ldots,c_{\alpha_a}):
+    \alpha\in\mathbb Z_{\ge0}^a,\ |\alpha|\le b\}.
+\]
+This grid detects every nonzero polynomial of total degree at most $b$ over $W$.
+Indeed, the polynomials
+\[
+             \prod_{i=1}^a\prod_{0\le j<\alpha_i}(X_i-c_j),
+             \qquad |\alpha|\le b,
+\]
+form a basis by their leading monomials. Evaluation at index $\beta$
+can be nonzero only if $\beta_i\ge\alpha_i$ for every $i$. Ordering by
+total index gives a triangular matrix with nonzero diagonal. For $a=0$
+the grid consists of the empty tuple.
+
+When $m>0$, enumerate $\mathcal L(m,B)$ as $v_0,\ldots,v_{M-1}$ and
+take distinct nodes $c_0,\ldots,c_{M-1}$. The polynomial curve
+\begin{equation}\label{eq:curve}
+ \gamma(t)=\sum_{h=0}^{M-1} v_h
+           \prod_{\substack{0\le j<M\\j\ne h}}
+             \frac{t-c_j}{c_h-c_j}
+\end{equation}
+has coordinate degrees at most $M-1$. A polynomial of degree at most $B$
+that vanishes identically on the curve vanishes on the entire simplex,
+since $\gamma(c_h)=v_h$. Thus $u_0\mapsto\gamma(t)$ into $W(t)$ is
+injective through degree $B$, even over $W$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:pit}]
+If $m=0$, query $\mathcal L(n,d)$ and return zero exactly when all
+values vanish. Otherwise put $N=1+d(M-1)$ and choose $N$ distinct scalars
+$c_0,\ldots,c_{N-1}$. Reuse their initial segments for the grids and
+interpolation nodes. This is possible since $M\ge B+1\ge2$ and
+$N\ge\max\{M,d+1\}$.
+
+For each $\ell$-element subset of the coordinates, query every pair
+\[
+           (a,\gamma(c_i)),\qquad
+           a\in\mathcal L(\ell,d),\qquad 0\le i<N,
+\]
+placing $a$ in the chosen subset and the curve point in its complement,
+each in increasing coordinate order. Return zero exactly when all
+evaluations vanish. This enumerates the number of positions
+in~\eqref{eq:size}, possibly with repetitions.
+
+For a nonzero $f$, at least one subset gives a nonzero polynomial after
+the curve substitution. Indeed, the preceding argument applies with
+$K'=W(t)(w)$, and the original sum is polynomial in all its coordinates.
+The resulting polynomial has total degree at most $d$ in the free
+coordinates and degree at most $d(M-1)$ in $t$. Some coefficient in the
+free coordinates is a nonzero univariate polynomial in $t$. At least
+one of the $N$ scalars avoids its roots, and the free simplex detects
+the resulting polynomial. The zero polynomial vanishes at every query.
+Enumerating the subsets and grids and evaluating~\eqref{eq:curve}
+directly takes polynomially many operations in the stated bounds.
+\end{proof}
+
+\begin{corollary}[A bound on the transcendence degree of the ratios]
+Suppose that, after discarding zero gates and choosing a nonzero $T_1$,
+\[
+                  \trdeg_F F(T_i/T_1:i>1)\le b .
+\]
+Then Theorem~\ref{thm:pit} holds with $\ell=\min(n,b)$ and
+$B=\delta^{\ell+1}$, regardless of the number of summands.
+\end{corollary}
+
+\begin{proof}
+The proof used $k-1$ only as an upper bound on $r$, and includes $r=0$.
+Changing the reference gate gives the same field by division.
+An upper bound on the transcendence degree of all the gates also
+suffices, since the ratio field is a subfield of the gate field.
+\end{proof}
+
+The algorithm does not need to recognize the promise. If every gate
+is zero, it returns zero for any choice of the bound.
+
+\paragraph{Obtaining the scalars.}
+Over an explicitly presented finite field of size $q<N$, enumerate the
+products of pairs of monic linear factors. These account for exactly
+$q(q+1)/2<q^2$ monic quadratics. Choose a missing quadratic and quotient
+by it to square the field size. Iterate until there are enough scalars,
+using $N=d+1$ when $m=0$. If an extension is needed, the resulting
+field has size less than $N^2$, and its degree over the initial field
+is $O(\log N)$. Enumeration and ordinary arithmetic in this tower cost
+polynomial time in $N$ given effective enumeration and arithmetic in the
+initial field.
+
+Over $\mathbb Q$ take the integers from $0$ to $N-1$. Each Lagrange
+product in~\eqref{eq:curve} has numerator and denominator of
+$O(M\log(2N))$ bits. Even the product of all $M$ denominators has
+$O(M^2\log(2N))$ bits. Hence the query coordinates have polynomial bit
+cost. For explicit rational factor lists, multiplying and adding with
+common denominators gives polynomial bit cost also in the input length
+and formal degree. For a general oracle we count its calls separately
+from the arithmetic needed to generate the points.
+
+\section{Sharpness for prescribed free coordinates}\label{sec:sharp}
+
+The example below arranges that the sum depends only on two parameters.
+A single collision between their monomials creates a new relation on the
+ratios, although each gate survives.
+
+\begin{theorem}\label{thm:sharp}
+For $r,\delta\ge1$ the uniform threshold $\delta^{r+1}$ in
+Theorem~\ref{thm:spec} cannot be lowered. In every characteristic there
+is a field and a sum of $r+1$ products with $r$ independent ratios for
+which a substitution injective through degree $\delta^{r+1}-1$ kills
+the sum and lowers the transcendence degree of the ratios to $r-1$.
+\end{theorem}
+
+\begin{proof}
+Put $k=r+1$, $B=\delta^k$, $x_0=u$, $x_k=v$, leaving $x_1,\ldots,x_r$
+free. Choose $F$ over which $X^{\delta^{k-1}}-1$ splits, for example
+an algebraically closed field of the chosen characteristic. Put
+$e_i=\delta^{k-i}$ for $0\le i\le k$ and define
+\begin{equation}\label{eq:tel}
+ T_i=x_i^{e_i}-x_{i-1}^{\delta e_i}
+     =\prod_{\zeta^{e_i}=1}(x_i-\zeta x_{i-1}^{\delta}),
+     \qquad 1\le i\le k ,
+\end{equation}
+where the roots are counted with multiplicity. Each factor has total
+degree $\delta$. Since $\delta e_i=e_{i-1}$, we have
+\[
+       u^B+\sum_{j=1}^i T_j=x_i^{e_i},\qquad
+       \sum_{i=1}^k T_i=v-u^B .
+\]
+Over $K=F(u,v)$ the first $r$ gates recover $r$ independent powers,
+as distinct monomials in these powers remain distinct in $x$. The
+ratios $T_i/T_k$ for $1\le i\le r$ generate the field of all the gates
+over $K$, since
+\[
+                  T_k=\frac{v-u^B}{1+\sum_{i=1}^r T_i/T_k}.
+\]
+They are therefore algebraically independent.
+
+Substitute $(u,v)=(t,t^B)$ with $t$ indeterminate. For $a+b<B$ the
+exponents $a+Bb$ of the images of $u^a v^b$ are distinct, by reduction
+modulo $B$. At degree $B$ the monomials $v$ and $u^B$ collide.
+The sum vanishes while every gate remains nonzero, so the specialized
+ratios satisfy $1+\sum_{i=1}^r T_i/T_k=0$. Their transcendence degree
+over $F(t)$ is at most $r-1$. Adjoining the specialized $T_k$ recovers
+the first $r$ gates, which still recover the independent powers.
+This proves the reverse inequality.
+\end{proof}
+
+
+\paragraph{Four quadratic products.}
+For $(k,\delta)=(4,2)$ the gates are
+\[
+          x^8-u^{16},\qquad y^4-x^8,\qquad z^2-y^4,\qquad v-z^2 .
+\]
+Over $\mathbb F_{17}$ the first gate splits using eight distinct eighth
+roots of unity. In characteristic two each of the first three gates is
+a power of one binomial. All first partial derivatives of the four gates
+with respect to $x,y,z$ vanish, although the original three ratios are
+independent. Leaving $v$ free instead would detect the sum immediately.
+Thus the example gives no corresponding lower bound on unrestricted
+hitting sets.
+
+For a direct comparison with the Jacobian, put
+$C_{ij}=T_k\partial_{x_j}T_i-T_i\partial_{x_j}T_k$ for $i,j\le r$.
+Write $T=(T_1,\ldots,T_r)^{\mathsf T}$ and
+$J=(\partial_{x_j}T_i)_{i,j\le r}$. Since the sum is independent of $x$,
+\[
+                   C=(T_k I+T\mathbf 1^{\mathsf T})J .
+\]
+The matrix $J$ is lower triangular. In expanding the determinant of
+$T_k I+T\mathbf 1^{\mathsf T}$, terms that choose two copies of $T$
+vanish. The remaining terms give
+\[
+             \det C=T_k^{r-1}(v-u^B)\prod_{i=1}^r e_i x_i^{e_i-1}.
+\]
+The recovery argument in Theorem~\ref{thm:sharp} remains valid even when
+this determinant vanishes identically.
+
+\section{Relation to faithful maps and rank bounds}\label{sec:context}
+
+The algebra in Section~\ref{sec:test} explains the connection with
+faithful homomorphisms~\cite{BMS}. One only needs to preserve a
+transcendence basis of the ratios. In depth three, Agrawal, Saha,
+Saptharishi and Saxena~\cite{ASSS} use the Jacobian for products of
+linear forms of bounded transcendence degree. In positive characteristic,
+Mittmann, Saxena and Scheiblechner~\cite{MSS} develop a Witt-Jacobian
+criterion, and Chatterjee and Saptharishi~\cite{CS} construct faithful
+maps for several classes under a bound on inseparable degree.
+
+Bounding the degrees of the factors leaves the inseparable degree
+unbounded. For instance, over a field $K$ of characteristic $p$, put
+$R=x^{p^a}$. The extension $K(x)/K(R)$ is purely inseparable of degree
+$p^a$. Indeed, grouping monomials by their exponents modulo $p^a$ proves
+independence of $1,x,\ldots,x^{p^a-1}$ over $K(R)$ after clearing
+denominators, and $x$ satisfies $X^{p^a}-R=0$.
+The extension used for our norm has degree $\delta^r$ because we deform
+selected factors. In this example we can take $\delta=1$ even as $a$
+grows.
+
+The proof also avoids any bound on the rank of all the individual
+factors in a simple minimal identity. There is a basic distinction
+between a gate and a factor in such arguments. In the identities
+\[
+       ab+cd-(ab+cd)=0,\qquad
+       ab+cd+ef-(ab+cd+ef)=0,
+\]
+regard each parenthesized sum as one quadratic factor. The gate $ab$
+lies in the ideal generated by the other gates. Its factor $a$ can fail
+even to lie in the radical. At $a=c=e=1$ and $b=d=f=0$ all the other
+gates vanish while every positive power of $a$ equals $1$. This only
+rules out inferring that individual containment from the identity alone.
+
+\section{Finite verification}\label{sec:checks}
+
+The accompanying program \texttt{verify.py} uses exact rational
+arithmetic, prime fields and a tower of quadratic extensions of
+$\mathbb F_2$. We describe the scope of its checks. All theorems above
+are proved independently of the computation.
+
+\paragraph{Joint values and norms.}
+The program compares $1{,}643$ counts from collected coefficients
+in~\eqref{eq:count} with direct counts, including repeated factors and
+the two pairings from Section~\ref{sec:intro}. For
+$h_1=x+u^2$, $h_2=y+v^2$ and a third factor $xy+uv$, it constructs
+the symbolic multiplication matrices and checks~\eqref{eq:entry}.
+The norm attains parameter degree eight. The program compares its
+factorization with the four pairs in
+$\{x,-S-x\}\times\{y,-S-y\}$, checks the value table under
+$(u,v)=(t,t^9)$ and recovers the multiplicity of the original value
+tuple by inclusion-exclusion.
+
+Twenty change-of-basis systems test mixed forms at $S=0,1$.
+Purely inseparable examples include matrices of dimensions eight and nine.
+For $(x^2-u^4)/(v-x^2)$ the value tuple from the branch $x=u^2$ persists
+under $(t,t^5)$ and disappears under $(t,t^4)$. In characteristic two
+the normalized value of $x-u^2$ is $1/2$ since the numerator is its
+square and the denominator has value zero there.
+
+\paragraph{Relations and specialization.}
+Ten instances of~\eqref{eq:tel} test factorization with multiplicities,
+telescoping, recovery of powers, the collision threshold, the cleared
+Jacobian and the new relation. The finite rank tests use ratio monomials
+through total degree three with common denominators cleared.
+Thirty additional trials, sampled with replacement, test specialization of product families.
+The program also evaluates the two radical-ideal examples above.
+
+\paragraph{Hitting sets.}
+The program checks simplex ranks and interpolation, compares the test
+with coefficient expansion on 144 small factor lists, and tests a
+32-term example with two generators. It enumerates full grids for
+\[
+        (xy+zw)(xz+yw)-x^2yz-xw(y^2+z^2)-w^2yz=0
+\]
+and detects the perturbation replacing $yz$ in the last gate by $yz+x$.
+For five variables, $w$ is the sum of the fourth and fifth coordinates.
+The counts include repetitions.
+\begin{center}
+\begin{tabular}{lrrr}
+\hline
+Working field & Variables & Curve values & Query positions \\
+\hline
+$\mathbb Q$ & 4 & 65 & $9{,}100$ \\
+$\mathbb F_{1009}$ & 5 & 609 & $213{,}150$ \\
+$\mathbb F_{2^{16}}$ & 5 & 609 & $213{,}150$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\paragraph{Beyond the interpolation nodes.}
+Over the binary tower, let $Q(u)=\prod_{i=0}^{16}(u-c_i)$ and multiply
+each squared gate in the four-product example of Section~\ref{sec:sharp}
+by $Q(u)^2$. Their sum is $Q(u)^2(v-u^{16})^2$ by Frobenius, with formal
+degree $66$. For a single fixed free triple $(c_1,c_2,c_3)$ the script
+checks all $10{,}033$ values of one curve. All $153$ interpolation nodes
+give zero and the next value is nonzero. This illustrates why the
+construction samples beyond the nodes used to define the curve.
+
+These finite checks do not establish valuation extension, algebraic
+independence in unbounded degree or the universal specialization bound.
+
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{4pt}
+
+\bibitem{ASSS}
+M.~Agrawal, C.~Saha, R.~Saptharishi and N.~Saxena.
+\href{https://doi.org/10.1137/130910725}{Jacobian hits circuits:
+Hitting sets, lower bounds for depth-$D$ occur-$k$ formulas and
+depth-3 transcendence degree-$k$ circuits}.
+\emph{SIAM Journal on Computing} \textbf{45} (2016), no.~4, 1533--1562.
+
+\bibitem{BMS}
+M.~Beecken, J.~Mittmann and N.~Saxena.
+\href{https://doi.org/10.1016/j.ic.2012.10.004}{Algebraic independence
+and blackbox identity testing}.
+\emph{Information and Computation} \textbf{222} (2013), 2--19.
+
+\bibitem{CS}
+P.~Chatterjee and R.~Saptharishi.
+\href{https://doi.org/10.1145/3580351}{Constructing faithful
+homomorphisms over fields of finite characteristic}.
+\emph{ACM Transactions on Computation Theory} \textbf{15} (2023),
+nos.~1--2, article~1, 1--19.
+
+\bibitem{DDS}
+P.~Dutta, P.~Dwivedi and N.~Saxena.
+\href{https://doi.org/10.4230/LIPIcs.CCC.2021.11}{Deterministic identity
+testing paradigms for bounded top-fanin depth-4 circuits}.
+In \emph{36th Computational Complexity Conference}, LIPIcs \textbf{200}
+(2021), 11:1--11:27.
+
+\bibitem{GOS}
+A.~Garg, R.~Oliveira and A.~K.~Sengupta.
+\href{https://doi.org/10.1109/FOCS63196.2025.00114}{Rank bounds and PIT
+for depth-4 circuits with top fan-in 3 and constant bottom fan-in via
+a non-linear Edelstein--Kelly theorem}.
+In \emph{66th IEEE Symposium on Foundations of Computer Science}
+(2025), 2143--2169.
+
+\bibitem{GOSSS}
+A.~Garg, R.~Oliveira, A.~K.~Sengupta, N.~Shalmon and A.~Shpilka.
+\href{https://doi.org/10.4230/LIPIcs.CCC.2026.17}{Rank bounds and
+polynomial-time PIT for $\Sigma^k\Pi\Sigma\Pi^2$ circuits}.
+In \emph{41st Computational Complexity Conference}, LIPIcs \textbf{383}
+(2026), 17:1--17:18.
+
+\bibitem{Guo3}
+Z.~Guo.
+A note on deterministic PIT for $\Sigma^{[3]}\Pi\Sigma\Pi^{[\delta]}$
+circuits. Electronic Colloquium on Computational Complexity,
+\href{https://eccc.weizmann.ac.il/report/2026/168/}{TR26-168}
+(September 2026).
+
+\bibitem{Guo}
+Z.~Guo.
+Deterministic depth-4 polynomial identity testing I: Logarithmic
+differentials and residues. Electronic Colloquium on Computational
+Complexity, \href{https://eccc.weizmann.ac.il/report/2026/377/}{TR26-377}
+(December 2026).
+
+\bibitem{GW}
+Z.~Guo and S.~Wang.
+Deterministic depth-4 PIT and normalization.
+\href{https://arxiv.org/abs/2504.15143}{arXiv:2504.15143}
+(2025, revised November 2026).
+
+\bibitem{Le}
+L.~V.~H.~Le.
+Constant algebraic rank bounds for simple minimal $\Sigma^k\Pi\Sigma\Pi^d$
+identities in characteristic zero.
+\href{https://hexagonmath.org/2612.04124v3}{Hexagon 2612.04124}
+(December 2026).
+
+\bibitem{MSS}
+J.~Mittmann, N.~Saxena and P.~Scheiblechner.
+\href{https://doi.org/10.1090/S0002-9947-2014-06268-5}{Algebraic
+independence in positive characteristic: A $p$-adic calculus}.
+\emph{Transactions of the American Mathematical Society} \textbf{366}
+(2014), no.~7, 3425--3450.
+
+\bibitem{SS}
+N.~Saxena and C.~Seshadhri.
+\href{https://doi.org/10.1137/10848232}{Blackbox identity testing
+for bounded top-fanin depth-3 circuits: The field doesn't matter}.
+\emph{SIAM Journal on Computing} \textbf{41} (2012), no.~5, 1285--1298.
+
+\bibitem{Stacks}
+The Stacks Project Authors.
+Valuation rings. \emph{The Stacks Project}, Section~10.50,
+\href{https://stacks.math.columbia.edu/tag/00I8}{Tag 00I8}.
+
+\end{thebibliography}
+\end{document}
