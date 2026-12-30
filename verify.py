@@ -1278,7 +1278,7 @@ def interpolate_frames(F, nodes, d):
         )
 
 
-def queries(F, n, k, delta, d):
+def queries(F, n, k, delta, d, lower_set=False):
     ell, B, W, G, H = sizes(n, k, delta)
     nodes = list(raw_frames(F, n, k, delta))
     assert len(nodes) == H
@@ -1287,6 +1287,13 @@ def queries(F, n, k, delta, d):
             F.power(F.node(t), i * j) for j in range(1, ell + 1) for i in range(n)
         )
         for x in simplex(F, ell, d):
+            if lower_set:
+                # For these fields node(i) is encoded by the integer i.
+                alpha = tuple(map(int, x))
+                bound = (d - sum(alpha)) * (H - 1) + (n - 1) * sum(
+                    j * a for j, a in enumerate(alpha, 1))
+                if t > bound:
+                    continue
             yield tuple(
                 F.add(
                     row[i],
@@ -1318,6 +1325,11 @@ def check_moving_grids():
         F = GridField(p, need, p == 2)
         sample = list(queries(F, n, k, delta, d))
         assert len(sample) == comb(d + ell, d) * need
+        small = list(queries(F, n, k, delta, d, lower_set=True))
+        count = len(small) * (ell + 1)
+        assert count == comb(d + ell, d) * (
+            ell + 1 + d * (H - 1 + (n - 1) * comb(ell + 1, 2)))
+        assert len(small) == 250 and set(small) <= set(sample)
         x, y, u, v = var("xyuv")
         tests = [
             [(x + y) * (x - u) * v, -v * (x - u) * (x + y)],
@@ -1343,6 +1355,8 @@ def check_moving_grids():
             expected = bool(sum(T))
             hit = any(field_sum(F, (evaluate(F, f, "xyuv", a) for f in T)) for a in sample)
             assert hit == expected
+            assert any(field_sum(F, (evaluate(F, f, "xyuv", a) for f in T))
+                       for a in small) == expected
         results.append((p, len(sample), len(tests)))
     # Degree-two bottom gates with no free coordinates. Evaluate entire grids.
     for p in (2, 1009):
@@ -1566,19 +1580,134 @@ def check_higher_layers():
     print("Cubic coefficient descent and reuse in Q, F2, F3: OK")
 
 
+def reduced_widths(ell, delta):
+    """Widths and dimension of the enclosing space in Section 7."""
+    m = ell + (delta**ell).bit_length()
+    t = {a: m * comb(ell + delta - a - 1, delta - a) if a < delta else m
+         for a in range(1, delta + 1)}
+    widths_out = []
+    while t:
+        widths_out.append(sum(t.values()))
+        b = sum(c for a, c in t.items() if a > 1)
+        t = {i: sum(t[a] * comb(b + a - i - 1, a - i) for a in t if a > i)
+             for i in range(1, len(t))}
+    return widths_out, m * prod(widths_out[:-1])
+
+
+def check_reduced_descent():
+    global p
+    # Count the actual positive-degree monomials, without the binomial recurrence.
+    for ell, delta in ((0, 2), (1, 2), (3, 2), (1, 3), (2, 3), (0, 4)):
+        m = ell + (delta**ell).bit_length()
+        degrees = [delta - len(a) for a in monomials(range(ell), delta - 1)] * m
+        expected = []
+        while degrees:
+            expected.append(len(degrees))
+            b = sum(a > 1 for a in degrees)
+            degrees = [a - j for a in degrees for j in range(1, a)
+                       for _ in combinations_with_replacement(range(b), j)]
+        assert reduced_widths(ell, delta) == (expected, m * prod(expected[:-1]))
+    assert reduced_widths(3, 2) == ([28, 49], 196)
+    assert reduced_widths(1, 3) == ([9, 99, 324], 2673)
+    assert widths(1, 3) == [9, 189, 5103]
+    # The two directions of a mixed cubic coefficient can both depend on b.
+    # Extract the coefficient directly, then compare with a linear combination
+    # of the four seed-independent contractions computed by polarization.
+    for p in (0, 2, 3):
+        u = var("uvw")
+        s, t, b, x, y, e = var("stbxye")
+        A, B = [list(zip(*polynomial_matrix(2, 3, z))) for z in (s, t)]
+        v = [a + b * c for a, c in zip(*A)]
+        w = [a + b**2 * c for a, c in zip(*B)]
+
+        def cubic(a, c, d):
+            return a * c * d + a**3
+
+        values = [z + x * i + y * j + e for z, i, j in zip(u, v, w)]
+        g = cubic(*values) + values[1]**2
+        direct = Poly({tuple(z for z in q if z not in "xy"): c
+                       for q, c in g.d.items()
+                       if q.count("x") == q.count("y") == 1
+                       and sum(z in "uvw" for z in q) == 1})
+
+        def polar(a, c):
+            return sum(((-1)**(3 - i - j - k) *
+                        cubic(*(i * U + j * V + k * W for U, V, W in zip(u, a, c)))
+                        for i, j, k in product(range(2), repeat=3)), Poly())
+
+        enclosing = [polar(a, c) for a, c in product(A, B)]
+        assert all(q.degree("be") <= 0 for q in enclosing)
+        assert direct and direct == sum((f * q for f, q in
+                                         zip((1, b**2, b, b**3), enclosing)), Poly())
+        first = [direct.sub(dict(zip("uvw", col))) for col in
+                 zip(*polynomial_matrix(4, 3, b))]
+        assert any(first)
+        lam = Poly("L")
+        assert sum((a * lam**i for i, a in enumerate(first)), Poly())
+    print("Reduced widths and cubic contractions in Q, F2, F3: OK")
+
+
+def check_single_product():
+    global p
+    # Enumerate all degree partitions for small parameters independently.
+    for n, delta, d in product(range(1, 4), range(1, 5), range(1, 9)):
+        N = [comb(n + i, i) for i in range(delta + 1)]
+        q, h = divmod(d, delta)
+        parts = (a for r in range(1, d + 1)
+                 for a in combinations_with_replacement(range(1, delta + 1), r)
+                 if sum(a) == d)
+        assert 1 + max(sum(N[i] - 1 for i in a) for a in parts) == q * (N[-1] - 1) + N[h]
+    # n=2, delta=2, d=3. Any 6 of the 8 points determine a quadratic
+    # and any 3 determine an affine form. The first 7 admit a 5+2 cover.
+    p = 0
+    # For degree two the first greedy weights are 1 and 3.
+    pts = [(2**j, 2**(3*j)) for j in range(8)]
+    for a in (1, 2):
+        basis = monomials("xy", a)
+        rows = [[prod(x if j == "x" else y for j in m) for m in basis] for x, y in pts]
+        assert all(eliminate(block, len(basis))[0] == len(basis)
+                   for block in combinations(rows, len(basis)))
+        block = rows[:5] if a == 2 else rows[5:7]
+        assert eliminate(block, len(basis))[0] < len(basis)
+    print("One-product capacities and an eight-point rational example: OK")
+
+
 def check_parameter_counts():
+    # The reduced grid includes all direction seeds and the extra compression seed.
+    # Compare integer sizes even when the simplex is too large to enumerate.
+    for k in range(1, 13):
+        for n in sorted({1, 2, max(1, k - 1), k, 2*k}):
+            ell, B, W, G, H = sizes(n, k, 2)
+            reduced, P = reduced_widths(ell, 2)
+            assert P == W[1]
+            width = sum(reduced)
+            bound = comb(width+B, width) * prod(G) * (1+B*(P-1)*reduced[-1])
+            assert bound <= n**2 * 2**(6*k**3)
+            if k == 1:
+                assert bound == 6*(2*n-1)**2
+            if n >= k - 1:
+                assert width == 6*k*k - 5*k + 1
+                assert H >= comb(width+B, width) * n**2
     for n in (3, 4, 100, 200, 300, 500, 1000):
         ell, B, W, G, H = sizes(n, 4, 2)
         assert (ell, B, W) == (3, 16, [28, 196])
         assert G == [1 + 9856 * (n - 1), 1 + 448 * (n - 1)]
         assert H == comb(240, 16) * prod(G)
         H2 = comb(93, 16) * (1 + 16 * 195 * 49) * prod(G)
-        assert H2 < H and H2 <= n**2 * 2 ** (40 * 4**3)
+        assert H2 < H and H2 <= n**2 * 2 ** (6 * 4**3)
         if n in (100, 500):
             d = 16
             old = comb(n, 3) * (1 + d * (comb(n - 3 + 16, 16) - 1))
             new = 1 + d * (H2 - 1)
             assert (new < old) == (n == 500)
+            dense = comb(n + d, d)
+            lower = comb(d + ell, d) * (1 + 4 * (H2 - 1 + 6 * (n - 1)))
+            assert dense < min(lower, old * comb(d + ell, d))
+    # First strict improvement over dense interpolation for this direct grid.
+    for n in range(3, 1073):
+        direct = (comb(28 + 49 + 3 + 16, 16) * (1 + 16 * 195 * 49)
+                  * prod(1 + 16*(n - 1)*w for w in (28, 196)))
+        assert (direct < comb(n + 16, 16)) == (n == 1072)
     print("Four-gate query counts and crossover examples: OK")
 
 
@@ -1660,6 +1789,8 @@ def check_moving_sections():
     check_direct_quadratic_grid()
     check_rank_obstruction()
     check_jets()
+    check_reduced_descent()
+    check_single_product()
 
 
 def main():

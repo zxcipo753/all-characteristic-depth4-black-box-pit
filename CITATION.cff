@@ -10,14 +10,13 @@ authors:
   - family-names: Wu
     given-names: Peiwei
     orcid: "https://orcid.org/0009-0008-3096-1669"
-version: "2.0.0"
-date-released: 2026-12-28
+date-released: "2026-12-28"
 repository-code: "https://github.com/zxcipo753/all-characteristic-depth4-black-box-pit"
 abstract: >-
   Exact finite checks for polynomial identity testing over arbitrary fields.
   The program tests fixed-coordinate specialization, moving affine sections,
-  joint valuations, quadratic compression, Taylor interpolation, and the
-  dimension bound on degree-bounded polynomial spaces.
+  joint valuations, degree descent, reduced evaluation grids, Taylor
+  interpolation, and exact one-product counts in small dimensions.
 keywords:
   - polynomial identity testing
   - algebraic complexity
@@ -36,6 +35,7 @@ preferred-citation:
       given-names: Peiwei
       orcid: "https://orcid.org/0009-0008-3096-1669"
   version: "2.0.0"
+  doi: "10.5281/zenodo.25694369"
   url: "https://github.com/zxcipo753/all-characteristic-depth4-black-box-pit"
   year: 2026
   month: 12
